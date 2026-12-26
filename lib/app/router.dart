@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'theme/tokens.dart';
 import '../core/widgets/app_icon.dart';
 import '../core/widgets/main_nav_bar.dart';
 import '../features/collections/collection_detail_page.dart';
@@ -52,7 +53,14 @@ final appRouter = GoRouter(
     return null;
   },
   routes: [
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
+      navigatorContainerBuilder: (context, shell, branches) => Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < branches.length; i++)
+            _TabBranch(active: i == shell.currentIndex, child: branches[i]),
+        ],
+      ),
       builder: (context, state, shell) => _TabShell(shell: shell),
       branches: [
         StatefulShellBranch(
@@ -169,6 +177,46 @@ class _TabShell extends StatelessWidget {
           NavItem(icon: AppIcons.folder, label: l.navCollections),
           NavItem(icon: AppIcons.sliders, label: l.navSettings),
         ],
+      ),
+    );
+  }
+}
+
+/// Keep each navigator mounted. Only its wrapper ticks during the exit.
+class _TabBranch extends StatelessWidget {
+  const _TabBranch({required this.active, required this.child});
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final target = active ? 1.0 : 0.0;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: target, end: target),
+      duration: AppMotion.reduce(context) ? Duration.zero : AppMotion.swap,
+      curve: Curves.easeInOut,
+      child: IgnorePointer(
+        ignoring: !active,
+        child: ExcludeFocus(
+          excluding: !active,
+          child: ExcludeSemantics(
+            excluding: !active,
+            child: TickerMode(
+              enabled: active,
+              child: RepaintBoundary(child: child),
+            ),
+          ),
+        ),
+      ),
+      builder: (context, value, branch) => Offstage(
+        offstage: !active && value == 0,
+        child: Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 8 * (1 - value)),
+            child: branch,
+          ),
+        ),
       ),
     );
   }

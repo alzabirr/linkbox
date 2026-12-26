@@ -5,6 +5,7 @@ import '../../app/theme/tokens.dart';
 import '../../app/theme/typography.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/bold_card.dart';
+import '../../core/widgets/motion_switcher.dart';
 import '../../l10n/app_localizations.dart';
 import 'links_providers.dart';
 
@@ -15,19 +16,8 @@ class UndoBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pending = ref.watch(undoDeleteProvider);
-    final reduce = AppMotion.reduce(context);
-    return AnimatedSwitcher(
-      duration: reduce ? AppMotion.reduced : AppMotion.pop,
-      switchInCurve: reduce ? Curves.linear : Curves.easeOutBack,
-      transitionBuilder: (child, anim) => reduce
-          ? FadeTransition(opacity: anim, child: child)
-          : SlideTransition(
-              position: Tween(
-                begin: const Offset(0, 1.6),
-                end: Offset.zero,
-              ).animate(anim),
-              child: child,
-            ),
+    return MotionSwitcher(
+      panel: true,
       child: pending == null
           ? const SizedBox.shrink()
           : _Bar(key: ObjectKey(pending), pending: pending),
@@ -114,19 +104,30 @@ class _Bar extends ConsumerWidget {
               ),
             ),
             // Progress line: full → empty over the Undo window.
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 1, end: 0),
-              duration:
-                  UndoDelete.window -
-                  DateTime.now().difference(pending.startedAt),
-              builder: (context, v, _) => Container(
-                height: 5,
+            RepaintBoundary(
+              child: ColoredBox(
                 color: AppColors.inkTrack,
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: v.clamp(0, 1),
-                  heightFactor: 1,
-                  child: const ColoredBox(color: AppColors.sun),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 1, end: 0),
+                  duration: Duration(
+                    milliseconds:
+                        (UndoDelete.window.inMilliseconds -
+                                DateTime.now()
+                                    .difference(pending.startedAt)
+                                    .inMilliseconds)
+                            .clamp(0, UndoDelete.window.inMilliseconds),
+                  ),
+                  child: const SizedBox(
+                    width: double.infinity,
+                    height: 5,
+                    child: ColoredBox(color: AppColors.sun),
+                  ),
+                  builder: (context, v, child) => Transform.scale(
+                    scaleX: v,
+                    scaleY: 1,
+                    alignment: Alignment.centerLeft,
+                    child: child,
+                  ),
                 ),
               ),
             ),

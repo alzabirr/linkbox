@@ -21,9 +21,9 @@ Future<T?> showBoldSheet<T>(
     // Cover the whole screen, bottom bar included.
     useRootNavigator: true,
     sheetAnimationStyle: AnimationStyle(
-      duration: reduce ? AppMotion.reduced : AppMotion.sheet,
-      reverseDuration: reduce ? AppMotion.reduced : AppMotion.sheet,
-      curve: AppMotion.emphasized,
+      duration: reduce ? Duration.zero : AppMotion.sheet,
+      reverseDuration: reduce ? Duration.zero : AppMotion.dismiss,
+      curve: AppMotion.settle,
     ),
     builder: (context) => tall
         ? SizedBox(

@@ -1,4 +1,6 @@
 {
+  "addFavorite": "Add to favorites",
+  "removeFavorite": "Remove from favorites",
   "@@locale": "en",
   "appTitle": "Linkly",
   "navLinks": "Links",

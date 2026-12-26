@@ -10,6 +10,12 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get addFavorite => 'পছন্দের তালিকায় রাখুন';
+
+  @override
+  String get removeFavorite => 'পছন্দের তালিকা থেকে সরান';
+
+  @override
   String get appTitle => 'Linkly';
 
   @override

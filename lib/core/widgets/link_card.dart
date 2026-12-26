@@ -417,8 +417,8 @@ class _CheckBadge extends StatelessWidget {
         opacity: on ? 1 : 0,
         child: AnimatedScale(
           duration: duration,
-          scale: on ? 1 : 0.6,
-          curve: Curves.easeOutBack,
+          scale: on || AppMotion.reduce(context) ? 1 : 0.8,
+          curve: AppMotion.settle,
           child: const Center(
             child: AppIcon(
               AppIcons.check,

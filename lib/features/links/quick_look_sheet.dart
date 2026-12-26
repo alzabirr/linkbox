@@ -9,11 +9,13 @@ import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/bold_button.dart';
 import '../../core/widgets/bold_card.dart';
 import '../../core/widgets/bold_sheet.dart';
+import '../../core/widgets/icon_box.dart';
 import '../../core/widgets/link_picture.dart';
 import '../../core/widgets/scene_art.dart';
 import '../../l10n/app_localizations.dart';
 import '../collections/move_sheet.dart';
 import 'delete_dialog.dart';
+import 'favorites.dart';
 import 'link_actions.dart';
 import 'links_providers.dart';
 
@@ -51,6 +53,7 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
     final t = context.tokens;
     final link = ref.watch(linkProvider(linkId)).value;
     if (link == null) return const SizedBox(height: 120);
+    final favorite = ref.watch(favoritesProvider).contains(favoriteKey(link));
     final cols = ref.watch(collectionsProvider).value ?? const [];
     String? collection;
     for (final c in cols) {
@@ -81,12 +84,16 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
               children: [
                 AppIcon(icon, size: 18, color: color ?? t.text),
                 const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: AppText.body(
-                    14,
-                    weight: FontWeight.w700,
-                    color: color ?? t.text,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(
+                      14,
+                      weight: FontWeight.w700,
+                      color: color ?? t.text,
+                    ),
                   ),
                 ),
               ],
@@ -269,6 +276,13 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
             const SizedBox(height: 16),
             Row(
               children: [
+                IconBox(
+                  icon: AppIcons.star,
+                  tooltip: favorite ? l.removeFavorite : l.addFavorite,
+                  kind: favorite ? IconBoxKind.sun : IconBoxKind.plain,
+                  onPressed: () =>
+                      ref.read(favoritesProvider.notifier).toggle(link),
+                ),
                 textButton(AppIcons.edit, l.edit, () {
                   nav.pop();
                   router.push('/link/${link.id}/edit');

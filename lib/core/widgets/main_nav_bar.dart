@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
@@ -44,7 +45,10 @@ class MainNavBar extends StatelessWidget {
               child: _NavButton(
                 item: items[i],
                 active: i == currentIndex,
-                onTap: () => onTap(i),
+                onTap: () {
+                  if (i != currentIndex) HapticFeedback.selectionClick();
+                  onTap(i);
+                },
               ),
             ),
         ],
@@ -84,6 +88,7 @@ class _NavButton extends StatelessWidget {
           children: [
             AnimatedContainer(
               duration: duration,
+              curve: AppMotion.settle,
               width: AppSizes.navPillW,
               height: AppSizes.navPillH,
               decoration: BoxDecoration(
@@ -95,11 +100,18 @@ class _NavButton extends StatelessWidget {
                 ),
               ),
               child: Center(
-                child: AppIcon(
-                  item.icon,
-                  size: active ? 20 : 22,
-                  strokeWidth: active ? 2.4 : 2.2,
-                  color: active ? AppColors.ink : t.muted,
+                child: AnimatedScale(
+                  scale: active ? 20 / 22 : 1,
+                  curve: AppMotion.settle,
+                  duration: AppMotion.reduce(context)
+                      ? Duration.zero
+                      : duration,
+                  child: AppIcon(
+                    item.icon,
+                    size: 22,
+                    strokeWidth: active ? 2.4 : 2.2,
+                    color: active ? AppColors.ink : t.muted,
+                  ),
                 ),
               ),
             ),

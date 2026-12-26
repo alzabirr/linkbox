@@ -21,7 +21,7 @@ class BoldSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final duration = AppMotion.reduce(context)
-        ? AppMotion.reduced
+        ? Duration.zero
         : AppMotion.select;
     const inset = 3.0;
     return Semantics(
@@ -37,7 +37,7 @@ class BoldSwitch extends StatelessWidget {
           child: Center(
             child: AnimatedContainer(
               duration: duration,
-              curve: Curves.easeOut,
+              curve: AppMotion.settle,
               width: AppSizes.switchW,
               height: AppSizes.switchH,
               decoration: boldBox(
@@ -47,7 +47,7 @@ class BoldSwitch extends StatelessWidget {
               ),
               child: AnimatedAlign(
                 duration: duration,
-                curve: Curves.easeOut,
+                curve: AppMotion.settle,
                 alignment: value ? Alignment.centerRight : Alignment.centerLeft,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: inset),

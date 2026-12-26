@@ -17,9 +17,12 @@ import '../../core/widgets/link_tile.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/scene_art.dart';
+import '../../core/widgets/motion_switcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app/router.dart';
+import '../collections/move_sheet.dart';
 import 'add_link_sheet.dart';
+import 'favorites.dart';
 import 'link_actions.dart';
 import 'link_menu_sheet.dart';
 import 'quick_look_sheet.dart';
@@ -41,10 +44,10 @@ class HomePage extends ConsumerWidget {
     final total = ref.watch(linkCountProvider).value;
     final isGrid = view == ViewMode.grid;
     final selecting = ref.watch(selectionProvider).isNotEmpty;
-    final items = links.value ?? const <LinkItem>[];
-    final duration = AppMotion.reduce(context)
-        ? AppMotion.reduced
-        : AppMotion.swap;
+    final items = favoritesFirst(
+      links.value ?? const <LinkItem>[],
+      ref.watch(favoritesProvider),
+    );
 
     // Opened from the share overlay: /links?open=<id> → Quick look.
     final open = int.tryParse(
@@ -108,30 +111,37 @@ class HomePage extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  // The list view (02) has no search bar.
-                  if (isGrid)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: BoldSearchField(
-                        hint: l.searchHint,
-                        clearLabel: l.clearSearch,
-                        readOnly: true,
-                        onTap: () => context.push(Routes.search),
-                      ),
-                    ),
-                  _CollectionChips(
-                    collections: collections,
-                    selected: filter,
-                    allLabel: l.chipAll,
-                    onSelect: ref
-                        .read(homeCollectionFilterProvider.notifier)
-                        .select,
-                  ),
                 ],
                 Expanded(
-                  child: AnimatedSwitcher(
-                    duration: duration,
-                    child: KeyedSubtree(key: ValueKey(view), child: body),
+                  child: MotionSwitcher(
+                    child: Column(
+                      key: ValueKey(view),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!selecting) ...[
+                          // The list view (02) has no search bar.
+                          if (isGrid)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                              child: BoldSearchField(
+                                hint: l.searchHint,
+                                clearLabel: l.clearSearch,
+                                readOnly: true,
+                                onTap: () => context.push(Routes.search),
+                              ),
+                            ),
+                          _CollectionChips(
+                            collections: collections,
+                            selected: filter,
+                            allLabel: l.chipAll,
+                            onSelect: ref
+                                .read(homeCollectionFilterProvider.notifier)
+                                .select,
+                          ),
+                        ],
+                        Expanded(child: body),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -241,6 +251,7 @@ class _LinkGrid extends ConsumerWidget with _LinkViewHelpers {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final rows = (links.length / 2).ceil();
+    final favorites = ref.watch(favoritesProvider);
     final selected = ref.watch(selectionProvider);
     final selecting = selected.isNotEmpty;
     final sel = ref.read(selectionProvider.notifier);
@@ -248,7 +259,9 @@ class _LinkGrid extends ConsumerWidget with _LinkViewHelpers {
     Widget card(LinkItem link) => LinkCard(
       key: ValueKey(link.id),
       seed: link.url,
-      title: link.displayTitle,
+      title: favorites.contains(favoriteKey(link))
+          ? '★ ${link.displayTitle}'
+          : link.displayTitle,
       domain: link.domain,
       number: l.linkNumber(link.id.toString().padLeft(3, '0')),
       collectionTag: collectionName(link),
@@ -306,6 +319,7 @@ class _LinkList extends ConsumerWidget with _LinkViewHelpers {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final favorites = ref.watch(favoritesProvider);
     final selected = ref.watch(selectionProvider);
     final selecting = selected.isNotEmpty;
     final sel = ref.read(selectionProvider.notifier);
@@ -316,10 +330,12 @@ class _LinkList extends ConsumerWidget with _LinkViewHelpers {
       itemBuilder: (context, i) {
         final link = links[i];
         final name = collectionName(link);
-        return LinkTile(
+        final tile = LinkTile(
           key: ValueKey(link.id),
           seed: link.url,
-          title: link.displayTitle,
+          title: favorites.contains(favoriteKey(link))
+              ? '★ ${link.displayTitle}'
+              : link.displayTitle,
           subtitle: name == null
               ? link.domain
               : l.linkSubtitle(link.domain, name),
@@ -334,6 +350,44 @@ class _LinkList extends ConsumerWidget with _LinkViewHelpers {
               : () => open(context, ref, link),
           onLongPress: selecting ? null : () => sel.start(link.id),
           onMore: () => showLinkMenu(context, link),
+        );
+        if (selecting) return tile;
+        Widget hint(bool move) => Container(
+          alignment: move
+              ? AlignmentDirectional.centerStart
+              : AlignmentDirectional.centerEnd,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(
+            color: move ? AppColors.grape : AppColors.danger,
+            borderRadius: BorderRadius.circular(AppShape.rCard),
+          ),
+          child: AppIcon(
+            move ? AppIcons.moveTo : AppIcons.trash,
+            color: AppColors.ink,
+          ),
+        );
+        return Dismissible(
+          key: ValueKey(favoriteKey(link)),
+          background: hint(true),
+          secondaryBackground: hint(false),
+          confirmDismiss: (direction) async {
+            if (direction == DismissDirection.startToEnd) {
+              await showMoveSheet(
+                context,
+                linkIds: [link.id],
+                currentCollectionId: link.collectionId,
+              );
+            } else {
+              await LinkActions.delete(
+                context,
+                ref.read(undoDeleteProvider.notifier),
+                [link.id],
+              );
+            }
+            // The repository stream owns removal and Undo.
+            return false;
+          },
+          child: tile,
         );
       },
     );

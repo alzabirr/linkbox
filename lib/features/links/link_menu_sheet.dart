@@ -11,6 +11,7 @@ import '../../core/widgets/bold_sheet.dart';
 import '../../core/widgets/scene_art.dart';
 import '../../l10n/app_localizations.dart';
 import '../collections/move_sheet.dart';
+import 'favorites.dart';
 import 'link_actions.dart';
 import 'links_providers.dart';
 
@@ -27,6 +28,7 @@ class _LinkMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = context.tokens;
+    final favorite = ref.watch(favoritesProvider).contains(favoriteKey(link));
     final cols = ref.watch(collectionsProvider).value ?? const [];
     String? collection;
     for (final c in cols) {
@@ -166,6 +168,16 @@ class _LinkMenu extends ConsumerWidget {
               nav.pop();
               LinkActions.share(link);
             }),
+            const SizedBox(height: 8),
+            row(
+              AppIcons.star,
+              AppColors.sun,
+              favorite ? l.removeFavorite : l.addFavorite,
+              () {
+                ref.read(favoritesProvider.notifier).toggle(link);
+                nav.pop();
+              },
+            ),
             const SizedBox(height: 8),
             row(AppIcons.edit, AppColors.white, l.edit, () {
               nav.pop();

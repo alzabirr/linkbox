@@ -62,6 +62,7 @@ class _BoldCardState extends State<BoldCard>
   late final AnimationController _press = AnimationController(
     vsync: this,
     duration: AppMotion.press,
+    reverseDuration: AppMotion.release,
   );
 
   bool get _interactive => widget.onTap != null || widget.onLongPress != null;
@@ -72,12 +73,24 @@ class _BoldCardState extends State<BoldCard>
     super.dispose();
   }
 
+  bool _held = false;
   void _down(_) {
-    if (AppMotion.reduce(context)) return;
-    _press.forward();
+    _held = true;
+    _press.animateTo(1, curve: AppMotion.settle).then((_) {
+      if (mounted && !_held) _cancel();
+    });
   }
 
-  void _up([_]) => _press.reverse();
+  void _cancel() {
+    _held = false;
+    _press.animateBack(0, curve: AppMotion.settle);
+  }
+
+  void _up(TapUpDetails details) {
+    // On a fast tap, finish pressing before releasing. Never delay onTap.
+    _held = false;
+    if (!_press.isAnimating) _cancel();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,22 +99,22 @@ class _BoldCardState extends State<BoldCard>
     final outline = widget.outline ?? t.outline;
     final canShadow = t.hasShadow && widget.shadow > 0;
 
+    final radius = BorderRadius.circular(widget.radius);
+    Widget inner = Padding(
+      padding: widget.padding ?? EdgeInsets.zero,
+      child: widget.child,
+    );
+    if (widget.clip) {
+      inner = ClipRRect(
+        borderRadius: BorderRadius.circular(
+          (widget.radius - widget.stroke).clamp(0, double.infinity),
+        ),
+        child: inner,
+      );
+    }
     Widget box(double p) {
       final offset = canShadow ? widget.shadow * p : 0.0;
       final shadowNow = canShadow ? widget.shadow - offset : 0.0;
-      final radius = BorderRadius.circular(widget.radius);
-      Widget inner = Padding(
-        padding: widget.padding ?? EdgeInsets.zero,
-        child: widget.child,
-      );
-      if (widget.clip) {
-        inner = ClipRRect(
-          borderRadius: BorderRadius.circular(
-            (widget.radius - widget.stroke).clamp(0, double.infinity),
-          ),
-          child: inner,
-        );
-      }
       final decorated = widget.dashed
           ? CustomPaint(
               foregroundPainter: DashedBorderPainter(
@@ -136,6 +149,7 @@ class _BoldCardState extends State<BoldCard>
     }
 
     if (!_interactive) return box(0);
+    final animate = canShadow && !widget.dashed && !AppMotion.reduce(context);
 
     return Semantics(
       button: true,
@@ -143,16 +157,20 @@ class _BoldCardState extends State<BoldCard>
       label: widget.semanticLabel,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _down,
-        onTapUp: _up,
-        onTapCancel: _up,
-        onLongPressStart: widget.onLongPress == null ? null : (_) => _up(),
+        onTapDown: animate ? _down : null,
+        onTapUp: animate ? _up : null,
+        onTapCancel: animate ? _cancel : null,
+        onLongPressStart: !animate || widget.onLongPress == null
+            ? null
+            : (_) => _cancel(),
         onTap: widget.onTap,
         onLongPress: widget.onLongPress,
-        child: AnimatedBuilder(
-          animation: _press,
-          builder: (context, _) => box(Curves.easeOut.transform(_press.value)),
-        ),
+        child: !animate
+            ? box(0)
+            : AnimatedBuilder(
+                animation: _press,
+                builder: (context, _) => box(_press.value),
+              ),
       ),
     );
   }

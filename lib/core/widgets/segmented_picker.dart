@@ -86,6 +86,7 @@ class _Segment extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: duration,
+          curve: AppMotion.settle,
           height: AppSizes.minTouch,
           alignment: Alignment.center,
           decoration: BoxDecoration(

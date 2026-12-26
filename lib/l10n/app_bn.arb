@@ -1,4 +1,6 @@
 {
+  "addFavorite": "পছন্দের তালিকায় রাখুন",
+  "removeFavorite": "পছন্দের তালিকা থেকে সরান",
   "@@locale": "bn",
   "appTitle": "Linkly",
   "navLinks": "লিংক",

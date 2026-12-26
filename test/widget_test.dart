@@ -12,6 +12,8 @@ void main() {
   testWidgets('add a link by hand, see it as a card, switch to list', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 760));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final overrides = await testOverrides();
     await tester.pumpWidget(
       ProviderScope(overrides: overrides, child: const LinkboxApp()),
@@ -22,6 +24,8 @@ void main() {
     expect(find.textContaining('Save it now.'), findsOneWidget);
     expect(find.text('Collections'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Add first link'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add first link'));
     await tester.pumpAndSettle();
     expect(find.text('Add a link'), findsOneWidget);
@@ -53,6 +57,23 @@ void main() {
     await tester.tap(find.byTooltip('Switch to list view'));
     await tester.pumpAndSettle();
     expect(find.byType(LinkTile), findsOneWidget);
+    await tester.tap(find.byType(LinkTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add to favorites'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+    await tester.tapAt(const Offset(100, 30));
+    await tester.pumpAndSettle();
+    expect(find.text('★ Page /hello'), findsOneWidget);
+    await tester.drag(find.byType(LinkTile), const Offset(-250, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete this link?'), findsOneWidget);
+    await tester.tap(find.text('Keep them'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LinkTile), findsOneWidget);
+    await tester.drag(find.byType(LinkTile), const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Move this link to…'), findsOneWidget);
   });
 
   test('scene colors are stable for the same link', () {

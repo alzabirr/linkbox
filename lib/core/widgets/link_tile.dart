@@ -171,7 +171,10 @@ class LinkTile extends StatelessWidget {
     );
     if (!selecting) return card;
     return AnimatedOpacity(
-      duration: AppMotion.select,
+      duration: AppMotion.reduce(context)
+          ? AppMotion.reduced
+          : AppMotion.select,
+      curve: AppMotion.settle,
       opacity: selected ? 1 : 0.7,
       child: card,
     );

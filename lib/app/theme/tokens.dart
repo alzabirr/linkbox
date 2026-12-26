@@ -129,11 +129,14 @@ class AppMotion {
 
   static const press = Duration(milliseconds: 90);
   static const sheet = Duration(milliseconds: 280);
-  static const pop = Duration(milliseconds: 320);
+  static const pop = Duration(milliseconds: 240);
+  static const dismiss = Duration(milliseconds: 180);
+  static const release = Duration(milliseconds: 140);
+  static const settle = Curves.easeOutCubic;
   static const select = Duration(milliseconds: 160);
   static const swap = Duration(milliseconds: 200);
   static const delete = Duration(milliseconds: 220);
-  static const reduced = Duration(milliseconds: 120);
+  static const reduced = Duration(milliseconds: 90);
 
   /// Material 3 "emphasized" curve.
   static const emphasized = Cubic(0.2, 0.0, 0, 1.0);

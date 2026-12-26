@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/widgets/bold_button.dart';
 import '../../core/widgets/bold_card.dart';
 import '../../core/widgets/mascot.dart';
+import '../../core/widgets/motion_switcher.dart';
 import '../../l10n/app_localizations.dart';
 import 'clipboard_prompt_controller.dart';
 
@@ -66,7 +67,6 @@ class _ClipboardPromptHostState extends ConsumerState<ClipboardPromptHost>
         );
       }
     });
-    final reduce = AppMotion.reduce(context);
 
     return Stack(
       children: [
@@ -75,19 +75,8 @@ class _ClipboardPromptHostState extends ConsumerState<ClipboardPromptHost>
           left: 14,
           right: 16,
           bottom: 14,
-          child: AnimatedSwitcher(
-            duration: reduce ? AppMotion.reduced : AppMotion.pop,
-            switchInCurve: reduce ? Curves.linear : Curves.easeOutBack,
-            switchOutCurve: Curves.easeIn,
-            transitionBuilder: (child, anim) => reduce
-                ? FadeTransition(opacity: anim, child: child)
-                : SlideTransition(
-                    position: Tween(
-                      begin: const Offset(0, 1.4),
-                      end: Offset.zero,
-                    ).animate(anim),
-                    child: child,
-                  ),
+          child: MotionSwitcher(
+            panel: true,
             child: url == null
                 ? const SizedBox.shrink()
                 : _Prompt(key: ValueKey(url), url: url),

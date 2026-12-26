@@ -123,8 +123,7 @@ class _ShareOverlayPageState extends ConsumerState<ShareOverlayPage> {
   }
 }
 
-/// Slide up with a small overshoot (320 ms); a short fade if animations
-/// are reduced.
+/// Use the same short travel for both compact and tall share cards.
 class _SlideUp extends StatelessWidget {
   const _SlideUp({super.key, required this.child});
 
@@ -136,14 +135,15 @@ class _SlideUp extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: reduce ? AppMotion.reduced : AppMotion.pop,
-      curve: reduce ? Curves.linear : Curves.easeOutBack,
+      curve: reduce ? Curves.linear : AppMotion.settle,
       child: child,
-      builder: (context, v, child) => reduce
-          ? Opacity(opacity: v.clamp(0, 1), child: child)
-          : FractionalTranslation(
-              translation: Offset(0, (1 - v) * 1.2),
-              child: child,
-            ),
+      builder: (context, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(
+          offset: Offset(0, reduce ? 0 : 28 * (1 - v)),
+          child: child,
+        ),
+      ),
     );
   }
 }

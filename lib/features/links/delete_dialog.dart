@@ -27,23 +27,24 @@ Future<bool> showConfirmDialog(
   required String confirm,
   required String cancel,
 }) async {
+  final reduce = AppMotion.reduce(context);
   final ok = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: AppColors.ink.withValues(alpha: 0.55),
-    transitionDuration: AppMotion.reduce(context)
-        ? AppMotion.reduced
-        : AppMotion.select,
+    transitionDuration: reduce ? AppMotion.reduced : AppMotion.select,
     transitionBuilder: (context, anim, _, child) => FadeTransition(
       opacity: anim,
-      child: ScaleTransition(
-        scale: Tween(
-          begin: 0.94,
-          end: 1.0,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOut)),
-        child: child,
-      ),
+      child: reduce
+          ? child
+          : ScaleTransition(
+              scale: Tween(
+                begin: 0.94,
+                end: 1.0,
+              ).chain(CurveTween(curve: AppMotion.settle)).animate(anim),
+              child: child,
+            ),
     ),
     pageBuilder: (context, _, _) => _DeleteDialog(
       title: title,

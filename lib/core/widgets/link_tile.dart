@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../app/theme/typography.dart';
@@ -85,11 +85,13 @@ class LinkTile extends StatelessWidget {
     final card = BoldCard(
       radius: AppShape.rControl,
       stroke: selected ? AppShape.strokeHeavy : AppShape.stroke,
-      shadow: selecting
-          ? (selected ? AppShadows.offLg : 0)
-          : AppShadows.offSm,
+      shadow: selecting ? (selected ? AppShadows.offLg : 0) : AppShadows.offSm,
       padding: EdgeInsets.fromLTRB(
-          8, 8, onMore == null || selecting ? 10 : 4, 8),
+        8,
+        8,
+        onMore == null || selecting ? 10 : 4,
+        8,
+      ),
       onTap: onTap,
       onLongPress: onLongPress,
       selected: selecting ? selected : null,
@@ -127,12 +129,20 @@ class LinkTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected ? AppColors.ink : AppColors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.ink, width: AppShape.stroke),
+                border: Border.all(
+                  color: AppColors.ink,
+                  width: AppShape.stroke,
+                ),
               ),
               child: selected
                   ? const Center(
-                      child: AppIcon(AppIcons.check,
-                          size: 15, strokeWidth: 3.6, color: AppColors.white))
+                      child: AppIcon(
+                        AppIcons.check,
+                        size: 15,
+                        strokeWidth: 3.6,
+                        color: AppColors.white,
+                      ),
+                    )
                   : null,
             )
           else if (onMore != null)

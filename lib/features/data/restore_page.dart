@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/tokens.dart';
@@ -51,7 +51,10 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
       final data = await ref.read(dataActionsProvider).pickBackup();
       if (data == null || !mounted) return;
       setState(() {
-        _choices = [BackupChoice(label: l.chosenFile, data: data), ...?_choices];
+        _choices = [
+          BackupChoice(label: l.chosenFile, data: data),
+          ...?_choices,
+        ];
         _selected = 0;
       });
     } on Exception {
@@ -76,7 +79,9 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
     final r = await ref
         .read(dataActionsProvider)
         .restore(choice.data, replace: _replace);
-    if (mounted) Navigator.of(context).pop(l.restoreDone(r.imported, r.skipped));
+    if (mounted) {
+      Navigator.of(context).pop(l.restoreDone(r.imported, r.skipped));
+    }
   }
 
   String _size(int? bytes) {
@@ -96,24 +101,26 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
     final pickStyle = AppText.body(15, height: 1.45, color: t.text);
 
     Widget radioDot(bool on) => Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: on ? AppColors.ink : AppColors.white,
-            border: Border.all(color: AppColors.ink, width: AppShape.stroke),
-          ),
-          child: on
-              ? Center(
-                  child: Container(
-                    width: 9,
-                    height: 9,
-                    decoration: const BoxDecoration(
-                        color: AppColors.ink, shape: BoxShape.circle),
-                  ),
-                )
-              : null,
-        );
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: on ? AppColors.ink : AppColors.white,
+        border: Border.all(color: AppColors.ink, width: AppShape.stroke),
+      ),
+      child: on
+          ? Center(
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: const BoxDecoration(
+                  color: AppColors.ink,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            )
+          : null,
+    );
 
     Widget modeCard(bool replace, String title, String sub) {
       final on = _replace == replace;
@@ -134,7 +141,10 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: on ? AppColors.ink : AppColors.white,
-                border: Border.all(color: AppColors.ink, width: AppShape.stroke),
+                border: Border.all(
+                  color: AppColors.ink,
+                  width: AppShape.stroke,
+                ),
               ),
               child: on
                   ? Center(
@@ -155,14 +165,19 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: AppText.body(15,
-                          weight: FontWeight.w800,
-                          color: on ? AppColors.ink : t.text)),
+                  Text(
+                    title,
+                    style: AppText.body(
+                      15,
+                      weight: FontWeight.w800,
+                      color: on ? AppColors.ink : t.text,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(sub,
-                      style: AppText.body(13,
-                          color: on ? AppColors.ink : t.text)),
+                  Text(
+                    sub,
+                    style: AppText.body(13, color: on ? AppColors.ink : t.text),
+                  ),
                 ],
               ),
             ),
@@ -198,12 +213,16 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
                     width: 44,
                     height: 44,
                     decoration: boldBox(
-                        fill: AppColors.white,
-                        outline: AppColors.ink,
-                        radius: AppShape.rTiny),
+                      fill: AppColors.white,
+                      outline: AppColors.ink,
+                      radius: AppShape.rTiny,
+                    ),
                     child: const Center(
-                      child: AppIcon(AppIcons.file,
-                          size: 20, color: AppColors.ink),
+                      child: AppIcon(
+                        AppIcons.file,
+                        size: 20,
+                        color: AppColors.ink,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -211,26 +230,28 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(choices[i].label,
-                            style: AppText.body(15,
-                                weight: FontWeight.w800,
-                                color: i == _selected
-                                    ? AppColors.ink
-                                    : t.text)),
+                        Text(
+                          choices[i].label,
+                          style: AppText.body(
+                            15,
+                            weight: FontWeight.w800,
+                            color: i == _selected ? AppColors.ink : t.text,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           [
                             l.linkCount(choices[i].data.links.length),
                             l.collectionCountLabel(
-                                choices[i].data.collections.length),
-                            if (choices[i].size != null)
-                              _size(choices[i].size),
+                              choices[i].data.collections.length,
+                            ),
+                            if (choices[i].size != null) _size(choices[i].size),
                           ].join(' · '),
-                          style: AppText.body(12,
-                              weight: FontWeight.w600,
-                              color: i == _selected
-                                  ? AppColors.ink
-                                  : t.text),
+                          style: AppText.body(
+                            12,
+                            weight: FontWeight.w600,
+                            color: i == _selected ? AppColors.ink : t.text,
+                          ),
                         ),
                       ],
                     ),
@@ -243,8 +264,10 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
         if (choices.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(l.restoreNone,
-                style: AppText.body(14, height: 1.45, color: t.muted)),
+            child: Text(
+              l.restoreNone,
+              style: AppText.body(14, height: 1.45, color: t.muted),
+            ),
           ),
         BoldCard(
           height: 54,
@@ -258,9 +281,10 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
             children: [
               AppIcon(AppIcons.file, size: 18, color: t.text),
               const SizedBox(width: 8),
-              Text(l.restoreChooseFile,
-                  style: AppText.body(15,
-                      weight: FontWeight.w700, color: t.text)),
+              Text(
+                l.restoreChooseFile,
+                style: AppText.body(15, weight: FontWeight.w700, color: t.text),
+              ),
             ],
           ),
         ),
@@ -287,8 +311,10 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
                       const SizedBox(width: 12),
                       Semantics(
                         header: true,
-                        child: Text(l.restore,
-                            style: AppText.display(26, color: t.text)),
+                        child: Text(
+                          l.restore,
+                          style: AppText.display(26, color: t.text),
+                        ),
                       ),
                     ],
                   ),
@@ -299,40 +325,54 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Text.rich(at < 0
-                            ? TextSpan(text: pick, style: pickStyle)
-                            : TextSpan(style: pickStyle, children: [
-                                TextSpan(text: pick.substring(0, at)),
-                                TextSpan(
-                                    text: folder,
-                                    style: AppText.weight(
-                                        pickStyle, FontWeight.w800)),
-                                TextSpan(
-                                    text: pick.substring(at + folder.length)),
-                              ])),
+                        child: Text.rich(
+                          at < 0
+                              ? TextSpan(text: pick, style: pickStyle)
+                              : TextSpan(
+                                  style: pickStyle,
+                                  children: [
+                                    TextSpan(text: pick.substring(0, at)),
+                                    TextSpan(
+                                      text: folder,
+                                      style: AppText.weight(
+                                        pickStyle,
+                                        FontWeight.w800,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: pick.substring(at + folder.length),
+                                    ),
+                                  ],
+                                ),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       ...list,
                       const SizedBox(height: 22),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Text(l.restoreHow,
-                            style: AppText.display(18, color: t.text)),
+                        child: Text(
+                          l.restoreHow,
+                          style: AppText.display(18, color: t.text),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       modeCard(false, l.restoreAdd, l.restoreAddSub),
                       const SizedBox(height: 10),
-                      modeCard(true, l.restoreReplace,
-                          l.restoreReplaceSub(_current)),
+                      modeCard(
+                        true,
+                        l.restoreReplace,
+                        l.restoreReplaceSub(_current),
+                      ),
                     ],
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 18, 24),
                   child: BoldButton(
-                    label: l.restoreButton(canRestore
-                        ? choices[_selected].data.links.length
-                        : 0),
+                    label: l.restoreButton(
+                      canRestore ? choices[_selected].data.links.length : 0,
+                    ),
                     expand: true,
                     onPressed: canRestore ? _restore : null,
                   ),

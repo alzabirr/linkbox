@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/tokens.dart';
@@ -30,18 +30,34 @@ class _Sample {
 }
 
 const _samples = [
-  _Sample('https://youtube.com/watch?v=kitchen',
-      'Small kitchen layout ideas that actually work', 'youtube.com',
-      'Design', LinkKind.video),
-  _Sample('https://docs.flutter.dev/ui/design/material',
-      'Material 3 theming in Flutter', 'docs.flutter.dev', 'Dev',
-      LinkKind.article),
-  _Sample('https://reddit.com/r/architecture/courtyard',
-      'Courtyard house plans – what would you change?', 'reddit.com',
-      'Design', LinkKind.post),
-  _Sample('https://youtube.com/watch?v=biryani',
-      'Chicken biryani, step by step', 'youtube.com', 'Recipes',
-      LinkKind.video),
+  _Sample(
+    'https://youtube.com/watch?v=kitchen',
+    'Small kitchen layout ideas that actually work',
+    'youtube.com',
+    'Design',
+    LinkKind.video,
+  ),
+  _Sample(
+    'https://docs.flutter.dev/ui/design/material',
+    'Material 3 theming in Flutter',
+    'docs.flutter.dev',
+    'Dev',
+    LinkKind.article,
+  ),
+  _Sample(
+    'https://reddit.com/r/architecture/courtyard',
+    'Courtyard house plans – what would you change?',
+    'reddit.com',
+    'Design',
+    LinkKind.post,
+  ),
+  _Sample(
+    'https://youtube.com/watch?v=biryani',
+    'Chicken biryani, step by step',
+    'youtube.com',
+    'Recipes',
+    LinkKind.video,
+  ),
 ];
 
 /// Test page that shows every core widget (M0 "Done when").
@@ -59,10 +75,10 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
   final Set<int> _selected = {0};
 
   String _kind(AppLocalizations l, LinkKind k) => switch (k) {
-        LinkKind.video => l.kindVideo,
-        LinkKind.post => l.kindPost,
-        _ => l.kindArticle,
-      };
+    LinkKind.video => l.kindVideo,
+    LinkKind.post => l.kindPost,
+    _ => l.kindArticle,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +90,7 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
       AppColors.pink,
       AppColors.sky,
       AppColors.sun,
-      AppColors.mint
+      AppColors.mint,
     ];
     const chipNames = ['Design', 'Dev', 'Recipes', 'Read later'];
 
@@ -91,22 +107,24 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
         selecting: selecting,
         selected: _selected.contains(i),
         onTap: selecting
-            ? () => setState(() => _selected.contains(i)
-                ? _selected.remove(i)
-                : _selected.add(i))
+            ? () => setState(
+                () => _selected.contains(i)
+                    ? _selected.remove(i)
+                    : _selected.add(i),
+              )
             : () {},
         onLongPress: () {},
       );
     }
 
     Widget pair(Widget a, Widget b) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: a),
-            const SizedBox(width: AppSizes.gridGap),
-            Expanded(child: b),
-          ],
-        );
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: a),
+        const SizedBox(width: AppSizes.gridGap),
+        Expanded(child: b),
+      ],
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -122,8 +140,10 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(l.widgetGallery,
-                      style: context.text.headlineMedium),
+                  child: Text(
+                    l.widgetGallery,
+                    style: context.text.headlineMedium,
+                  ),
                 ),
               ],
             ),
@@ -147,8 +167,10 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
               onChanged: settings.setAmoled,
             ),
             const SizedBox(height: 8),
-            Text(l.accentColor,
-                style: AppText.body(15, weight: FontWeight.w700, color: t.text)),
+            Text(
+              l.accentColor,
+              style: AppText.body(15, weight: FontWeight.w700, color: t.text),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 10,
@@ -164,50 +186,55 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
             ),
 
             _Section(l.galleryButtons),
-            BoldButton(
-                label: l.saveLink, expand: true, onPressed: () {}),
+            BoldButton(label: l.saveLink, expand: true, onPressed: () {}),
             const SizedBox(height: 14),
             Wrap(
               spacing: 8,
               runSpacing: 12,
               children: [
                 BoldButton(
-                    label: l.notNow,
-                    kind: BoldButtonKind.secondary,
-                    size: BoldButtonSize.small,
-                    onPressed: () {}),
+                  label: l.notNow,
+                  kind: BoldButtonKind.secondary,
+                  size: BoldButtonSize.small,
+                  onPressed: () {},
+                ),
                 BoldButton(
-                    label: l.saveLink,
-                    kind: BoldButtonKind.dark,
-                    size: BoldButtonSize.small,
-                    onPressed: () {}),
+                  label: l.saveLink,
+                  kind: BoldButtonKind.dark,
+                  size: BoldButtonSize.small,
+                  onPressed: () {},
+                ),
                 BoldButton(
-                    label: l.clearSearch,
-                    kind: BoldButtonKind.sun,
-                    size: BoldButtonSize.medium,
-                    shadow: true,
-                    onPressed: () {}),
+                  label: l.clearSearch,
+                  kind: BoldButtonKind.sun,
+                  size: BoldButtonSize.medium,
+                  shadow: true,
+                  onPressed: () {},
+                ),
                 BoldButton(
-                    label: l.addLink,
-                    icon: AppIcons.plus,
-                    size: BoldButtonSize.fab,
-                    onPressed: () {}),
+                  label: l.addLink,
+                  icon: AppIcons.plus,
+                  size: BoldButtonSize.fab,
+                  onPressed: () {},
+                ),
               ],
             ),
             const SizedBox(height: 14),
             pair(
               BoldButton(
-                  label: l.deleteLinks(3),
-                  kind: BoldButtonKind.danger,
-                  size: BoldButtonSize.medium,
-                  expand: true,
-                  onPressed: () {}),
+                label: l.deleteLinks(3),
+                kind: BoldButtonKind.danger,
+                size: BoldButtonSize.medium,
+                expand: true,
+                onPressed: () {},
+              ),
               BoldButton(
-                  label: l.keepThem,
-                  kind: BoldButtonKind.secondary,
-                  size: BoldButtonSize.medium,
-                  expand: true,
-                  onPressed: () {}),
+                label: l.keepThem,
+                kind: BoldButtonKind.secondary,
+                size: BoldButtonSize.medium,
+                expand: true,
+                onPressed: () {},
+              ),
             ),
             const SizedBox(height: 14),
             BoldButton(label: l.saveLink, expand: true, onPressed: null),
@@ -217,29 +244,36 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
               spacing: 8,
               children: [
                 IconBox(
-                    icon: AppIcons.sort, tooltip: l.sortTooltip, onPressed: () {}),
+                  icon: AppIcons.sort,
+                  tooltip: l.sortTooltip,
+                  onPressed: () {},
+                ),
                 IconBox(
-                    icon: AppIcons.list,
-                    tooltip: l.switchToList,
-                    kind: IconBoxKind.sun,
-                    onPressed: () {}),
+                  icon: AppIcons.list,
+                  tooltip: l.switchToList,
+                  kind: IconBoxKind.sun,
+                  onPressed: () {},
+                ),
                 IconBox(
-                    icon: AppIcons.grid,
-                    iconSize: 20,
-                    tooltip: l.switchToGrid,
-                    kind: IconBoxKind.sun,
-                    onPressed: () {}),
+                  icon: AppIcons.grid,
+                  iconSize: 20,
+                  tooltip: l.switchToGrid,
+                  kind: IconBoxKind.sun,
+                  onPressed: () {},
+                ),
                 IconBox(
-                    icon: AppIcons.close,
-                    iconSize: 18,
-                    tooltip: l.close,
-                    onPressed: () {}),
+                  icon: AppIcons.close,
+                  iconSize: 18,
+                  tooltip: l.close,
+                  onPressed: () {},
+                ),
                 IconBox(
-                    icon: AppIcons.back,
-                    size: 48,
-                    radius: AppShape.rControlSm,
-                    tooltip: l.back,
-                    onPressed: () {}),
+                  icon: AppIcons.back,
+                  size: 48,
+                  radius: AppShape.rControlSm,
+                  tooltip: l.back,
+                  onPressed: () {},
+                ),
               ],
             ),
 
@@ -250,9 +284,10 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
               child: Row(
                 children: [
                   BoldChip(
-                      label: l.chipAll,
-                      selected: _chip == 0,
-                      onTap: () => setState(() => _chip = 0)),
+                    label: l.chipAll,
+                    selected: _chip == 0,
+                    onTap: () => setState(() => _chip = 0),
+                  ),
                   for (var i = 0; i < chipNames.length; i++) ...[
                     const SizedBox(width: 8),
                     BoldChip(
@@ -271,17 +306,19 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
               children: [
                 BoldChip(label: l.chipNone, height: 40, onTap: () {}),
                 BoldChip(
-                    label: chipNames[1],
-                    height: 40,
-                    selected: true,
-                    showCheck: true,
-                    onTap: () {}),
+                  label: chipNames[1],
+                  height: 40,
+                  selected: true,
+                  showCheck: true,
+                  onTap: () {},
+                ),
                 BoldChip(
-                    label: l.chipNew,
-                    height: 40,
-                    dashed: true,
-                    icon: AppIcons.plus,
-                    onTap: () {}),
+                  label: l.chipNew,
+                  height: 40,
+                  dashed: true,
+                  icon: AppIcons.plus,
+                  onTap: () {},
+                ),
               ],
             ),
 
@@ -362,8 +399,11 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
                 BoldCard(
                   fill: AppColors.sun,
                   padding: const EdgeInsets.all(8),
-                  child: const Mascot(MascotMood.happy,
-                      size: 46, bodyColor: AppColors.white),
+                  child: const Mascot(
+                    MascotMood.happy,
+                    size: 46,
+                    bodyColor: AppColors.white,
+                  ),
                 ),
               ],
             ),
@@ -447,9 +487,10 @@ class _SwitchRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title,
-                  style:
-                      AppText.body(15, weight: FontWeight.w700, color: t.text)),
+              Text(
+                title,
+                style: AppText.body(15, weight: FontWeight.w700, color: t.text),
+              ),
               Text(subtitle, style: AppText.body(12, color: t.muted)),
             ],
           ),
@@ -488,7 +529,9 @@ class _Swatch extends StatelessWidget {
             color: color,
             shape: BoxShape.circle,
             border: Border.all(
-                color: t.outline, width: selected ? 3 : AppShape.stroke),
+              color: t.outline,
+              width: selected ? 3 : AppShape.stroke,
+            ),
             boxShadow: selected
                 ? [
                     BoxShadow(color: t.outline, spreadRadius: 5.5),

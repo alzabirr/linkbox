@@ -49,7 +49,9 @@ class LinkSortSetting extends _$LinkSortSetting {
 
   @override
   LinkSort build() =>
-      LinkSort.values.asNameMap()[ref.watch(sharedPrefsProvider).getString(_key)] ??
+      LinkSort.values.asNameMap()[ref
+          .watch(sharedPrefsProvider)
+          .getString(_key)] ??
       LinkSort.newest;
 
   void set(LinkSort sort) {
@@ -144,10 +146,8 @@ class UndoDelete extends _$UndoDelete {
 
 /// Total number of saved links (for the empty state).
 @riverpod
-Stream<int> linkCount(Ref ref) => ref
-    .watch(linkRepositoryProvider)
-    .watchLinks()
-    .map((links) => links.length);
+Stream<int> linkCount(Ref ref) =>
+    ref.watch(linkRepositoryProvider).watchLinks().map((links) => links.length);
 
 /// Runs once at start: remove links deleted last time (Undo has expired)
 /// and finish previews that were left pending.
@@ -186,9 +186,8 @@ class Selection extends _$Selection {
 
   void start(int id) => state = {id};
 
-  void toggle(int id) => state = state.contains(id)
-      ? ({...state}..remove(id))
-      : {...state, id};
+  void toggle(int id) =>
+      state = state.contains(id) ? ({...state}..remove(id)) : {...state, id};
 
   void selectAll(Iterable<int> ids) => state = {...ids};
 

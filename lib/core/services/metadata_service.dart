@@ -45,7 +45,9 @@ class MetadataService {
     } on SocketException {
       throw const MetadataException(offline: true);
     } on http.ClientException catch (e) {
-      throw MetadataException(offline: e.message.contains('Failed host lookup'));
+      throw MetadataException(
+        offline: e.message.contains('Failed host lookup'),
+      );
     } on TimeoutException {
       throw const MetadataException();
     } on MetadataException {
@@ -84,9 +86,10 @@ class MetadataService {
       bytes.addAll(chunk);
       if (bytes.length >= _maxBytes) break;
     }
-    final latin = RegExp(r'charset=(iso-8859-1|latin1|windows-1252)',
-            caseSensitive: false)
-        .hasMatch(type);
+    final latin = RegExp(
+      r'charset=(iso-8859-1|latin1|windows-1252)',
+      caseSensitive: false,
+    ).hasMatch(type);
     return latin
         ? latin1.decode(bytes, allowInvalid: true)
         : utf8.decode(bytes, allowMalformed: true);
@@ -107,7 +110,8 @@ class MetadataService {
   Future<LinkMetadata> _facebook(Uri uri) async {
     final insta = uri.host.contains('instagram');
     final p = uri.path.toLowerCase();
-    final isVideo = uri.host.contains('fb.watch') ||
+    final isVideo =
+        uri.host.contains('fb.watch') ||
         RegExp(r'/(share/[vr]|reels?|watch|videos|tv)\b').hasMatch(p);
     final site = insta ? 'Instagram' : 'Facebook';
     final fallback = LinkMetadata(
@@ -120,7 +124,8 @@ class MetadataService {
         final body = await _download(uri, agent: agent).timeout(timeout);
         final meta = MetadataParser.parse(body, uri);
         final t = meta.title?.toLowerCase() ?? '';
-        final useless = meta.imageUrl == null ||
+        final useless =
+            meta.imageUrl == null ||
             t.isEmpty ||
             t == site.toLowerCase() ||
             t.contains('error') ||
@@ -149,11 +154,14 @@ class MetadataService {
   /// YouTube's oEmbed gives a reliable title and thumbnail.
   Future<LinkMetadata?> _youtube(Uri uri) async {
     try {
-      final api = Uri.https('www.youtube.com', '/oembed',
-          {'url': uri.toString(), 'format': 'json'});
+      final api = Uri.https('www.youtube.com', '/oembed', {
+        'url': uri.toString(),
+        'format': 'json',
+      });
       final res = await _client.get(api).timeout(timeout);
       if (res.statusCode != 200) return null;
-      final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+      final json =
+          jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
       final title = json['title'] as String?;
       if (title == null) return null;
       return LinkMetadata(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/tokens.dart';
@@ -22,8 +22,10 @@ class UndoBar extends ConsumerWidget {
       transitionBuilder: (child, anim) => reduce
           ? FadeTransition(opacity: anim, child: child)
           : SlideTransition(
-              position: Tween(begin: const Offset(0, 1.6), end: Offset.zero)
-                  .animate(anim),
+              position: Tween(
+                begin: const Offset(0, 1.6),
+                end: Offset.zero,
+              ).animate(anim),
               child: child,
             ),
       child: pending == null
@@ -69,15 +71,24 @@ class _Bar extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Center(
-                      child: AppIcon(AppIcons.trash,
-                          size: 16, strokeWidth: 2.6, color: AppColors.ink),
+                      child: AppIcon(
+                        AppIcons.trash,
+                        size: 16,
+                        strokeWidth: 2.6,
+                        color: AppColors.ink,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(l.deletedLinks(pending.ids.length),
-                        style: AppText.body(15,
-                            weight: FontWeight.w600, color: AppColors.white)),
+                    child: Text(
+                      l.deletedLinks(pending.ids.length),
+                      style: AppText.body(
+                        15,
+                        weight: FontWeight.w600,
+                        color: AppColors.white,
+                      ),
+                    ),
                   ),
                   BoldCard(
                     height: 44,
@@ -89,9 +100,14 @@ class _Bar extends ConsumerWidget {
                     semanticLabel: l.undo,
                     child: Center(
                       widthFactor: 1,
-                      child: Text(l.undo,
-                          style: AppText.body(15,
-                              weight: FontWeight.w800, color: AppColors.ink)),
+                      child: Text(
+                        l.undo,
+                        style: AppText.body(
+                          15,
+                          weight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -100,7 +116,8 @@ class _Bar extends ConsumerWidget {
             // Progress line: full → empty over the Undo window.
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 1, end: 0),
-              duration: UndoDelete.window -
+              duration:
+                  UndoDelete.window -
                   DateTime.now().difference(pending.startedAt),
               builder: (context, v, _) => Container(
                 height: 5,

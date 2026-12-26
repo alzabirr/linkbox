@@ -41,8 +41,9 @@ void main() {
 
   test('survives broken HTML and cuts long titles to 120', () {
     final m = MetadataParser.parse(
-        '<title>${'a' * 300}<div><meta property="og:type" content="video.other"',
-        page);
+      '<title>${'a' * 300}<div><meta property="og:type" content="video.other"',
+      page,
+    );
     expect(m.title!.length, lessThanOrEqualTo(120));
     expect(MetadataParser.parse('<<<>>>', page).isEmpty, isTrue);
   });
@@ -51,8 +52,10 @@ void main() {
     expect(MetadataParser.kindFor('https://youtu.be/x'), LinkKind.video);
     expect(MetadataParser.kindFor('https://www.reddit.com/r/x'), LinkKind.post);
     expect(MetadataParser.kindFor('https://x.com/a/status/1'), LinkKind.post);
-    expect(MetadataParser.kindFor('https://a.com', ogType: 'video.movie'),
-        LinkKind.video);
+    expect(
+      MetadataParser.kindFor('https://a.com', ogType: 'video.movie'),
+      LinkKind.video,
+    );
     expect(MetadataParser.kindFor('https://a.com'), LinkKind.article);
   });
 }

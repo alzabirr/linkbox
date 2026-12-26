@@ -54,7 +54,8 @@ class ShareController extends _$ShareController {
 
   Future<void> _start() async {
     final shared = await ref.read(shareChannelProvider).getShared();
-    final url = UrlUtils.extractFirst(shared.text ?? '') ??
+    final url =
+        UrlUtils.extractFirst(shared.text ?? '') ??
         UrlUtils.extractFirst(shared.subject ?? '');
     if (url == null) {
       state = const ShareNoLink();
@@ -68,10 +69,16 @@ class ShareController extends _$ShareController {
     await _save(url, shared.subject, allowDuplicate: false);
   }
 
-  Future<void> _save(String url, String? subject,
-      {required bool allowDuplicate}) async {
-    final id = await _repo.add(url,
-        title: subject, allowDuplicate: allowDuplicate);
+  Future<void> _save(
+    String url,
+    String? subject, {
+    required bool allowDuplicate,
+  }) async {
+    final id = await _repo.add(
+      url,
+      title: subject,
+      allowDuplicate: allowDuplicate,
+    );
     final link = await _repo.findById(id);
     if (link != null) state = ShareSaved(link);
   }

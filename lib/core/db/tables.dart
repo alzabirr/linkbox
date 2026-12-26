@@ -22,9 +22,11 @@ class Links extends Table {
 
   /// video / article / post / other
   TextColumn get kind => text().withDefault(const Constant('other'))();
-  IntColumn get collectionId => integer()
-      .nullable()
-      .references(Collections, #id, onDelete: KeyAction.setNull)();
+  IntColumn get collectionId => integer().nullable().references(
+    Collections,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// pending / ok / failed
   TextColumn get fetchStatus => text().withDefault(const Constant('pending'))();

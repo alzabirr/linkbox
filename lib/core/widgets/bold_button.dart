@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../app/theme/typography.dart';
@@ -45,16 +45,31 @@ enum BoldButtonSize {
   overlayLarge(54, AppShape.rControl, 15, FontWeight.w800, AppShadows.offSm),
 
   /// Header button (Edit link "Save"): 46 high, radius 14, 15 / 800.
-  header(AppSizes.iconBox, AppShape.rSmall, 15, FontWeight.w800,
-      AppShadows.offSm),
+  header(
+    AppSizes.iconBox,
+    AppShape.rSmall,
+    15,
+    FontWeight.w800,
+    AppShadows.offSm,
+  ),
 
   /// Dialog buttons (11): 56 high, radius 18, 16 / 800.
-  dialog(AppSizes.buttonHeight, AppShape.rControl, 16, FontWeight.w800,
-      AppShadows.offMd),
+  dialog(
+    AppSizes.buttonHeight,
+    AppShape.rControl,
+    16,
+    FontWeight.w800,
+    AppShadows.offMd,
+  ),
 
   /// Call to action (05): 58 high, radius 18, 16 / 800.
-  cta(AppSizes.fabHeight, AppShape.rControl, 16, FontWeight.w800,
-      AppShadows.offMd),
+  cta(
+    AppSizes.fabHeight,
+    AppShape.rControl,
+    16,
+    FontWeight.w800,
+    AppShadows.offMd,
+  ),
 
   /// "Add link" floating button: 58 high, radius 20, 16 / 700.
   fab(
@@ -176,8 +191,7 @@ class BoldButton extends StatelessWidget {
         padding: switch (size) {
           BoldButtonSize.small => const EdgeInsets.symmetric(horizontal: 14),
           BoldButtonSize.fab => const EdgeInsets.fromLTRB(16, 0, 22, 0),
-          BoldButtonSize.overlay ||
-          BoldButtonSize.overlayLarge =>
+          BoldButtonSize.overlay || BoldButtonSize.overlayLarge =>
             const EdgeInsets.symmetric(horizontal: 10),
           _ => const EdgeInsets.symmetric(horizontal: 20),
         },

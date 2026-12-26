@@ -13,8 +13,9 @@ import 'services/metadata_service.dart';
 part 'providers.g.dart';
 
 /// Set in main() with the loaded instance.
-final sharedPrefsProvider =
-    Provider<SharedPreferences>((ref) => throw UnimplementedError());
+final sharedPrefsProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError(),
+);
 
 @Riverpod(keepAlive: true)
 AppDatabase database(Ref ref) {
@@ -36,10 +37,10 @@ MetadataService metadataService(Ref ref) =>
 
 @Riverpod(keepAlive: true)
 LinkRepository linkRepository(Ref ref) => LinkRepository(
-      ref.watch(databaseProvider),
-      ref.watch(metadataServiceProvider),
-      FetchQueue(),
-    );
+  ref.watch(databaseProvider),
+  ref.watch(metadataServiceProvider),
+  FetchQueue(),
+);
 
 @Riverpod(keepAlive: true)
 CollectionRepository collectionRepository(Ref ref) =>
@@ -47,7 +48,9 @@ CollectionRepository collectionRepository(Ref ref) =>
 
 @Riverpod(keepAlive: true)
 DataRepository dataRepository(Ref ref) => DataRepository(
-    ref.watch(databaseProvider), ref.watch(linkRepositoryProvider));
+  ref.watch(databaseProvider),
+  ref.watch(linkRepositoryProvider),
+);
 
 @Riverpod(keepAlive: true)
 FileStore fileStore(Ref ref) => FileStore();

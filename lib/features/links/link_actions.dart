@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -25,8 +25,11 @@ class LinkActions {
 
   /// Copies the link. With [toast], also says "Link copied" (the link
   /// menu closes, so it needs a message; Quick look changes its button).
-  static Future<void> copy(BuildContext context, LinkItem link,
-      {bool toast = true}) async {
+  static Future<void> copy(
+    BuildContext context,
+    LinkItem link, {
+    bool toast = true,
+  }) async {
     await Clipboard.setData(ClipboardData(text: link.url));
     if (toast && context.mounted) {
       _toast(context, AppLocalizations.of(context).linkCopied);
@@ -35,7 +38,10 @@ class LinkActions {
 
   /// Tapping a link: Quick look, open the site, or copy (Settings, 13).
   static Future<void> tap(
-      BuildContext context, WidgetRef ref, LinkItem link) async {
+    BuildContext context,
+    WidgetRef ref,
+    LinkItem link,
+  ) async {
     switch (ref.read(tapActionSettingProvider)) {
       case TapAction.quickLook:
         await showQuickLook(context, link.id);
@@ -46,12 +52,16 @@ class LinkActions {
     }
   }
 
-  static Future<void> share(LinkItem link) =>
-      SharePlus.instance.share(ShareParams(text: link.url, subject: link.title));
+  static Future<void> share(LinkItem link) => SharePlus.instance.share(
+    ShareParams(text: link.url, subject: link.title),
+  );
 
   /// Asks first (11), then soft-deletes with Undo (29).
   static Future<bool> delete(
-      BuildContext context, UndoDelete undo, List<int> ids) async {
+    BuildContext context,
+    UndoDelete undo,
+    List<int> ids,
+  ) async {
     final ok = await showDeleteDialog(context, count: ids.length);
     if (ok) await undo.delete(ids);
     return ok;
@@ -69,9 +79,11 @@ String savedAgo(BuildContext context, DateTime createdUtc) {
   final l = AppLocalizations.of(context);
   final local = createdUtc.toLocal();
   final now = DateTime.now();
-  final days = DateTime(now.year, now.month, now.day)
-      .difference(DateTime(local.year, local.month, local.day))
-      .inDays;
+  final days = DateTime(
+    now.year,
+    now.month,
+    now.day,
+  ).difference(DateTime(local.year, local.month, local.day)).inDays;
   if (days <= 0) return l.savedToday;
   if (days == 1) return l.savedYesterday;
   if (days < 7) return l.savedDaysAgo(days);
@@ -85,9 +97,11 @@ String relativeDay(BuildContext context, DateTime? utc) {
   if (utc == null) return l.whenNever;
   final local = utc.toLocal();
   final now = DateTime.now();
-  final days = DateTime(now.year, now.month, now.day)
-      .difference(DateTime(local.year, local.month, local.day))
-      .inDays;
+  final days = DateTime(
+    now.year,
+    now.month,
+    now.day,
+  ).difference(DateTime(local.year, local.month, local.day)).inDays;
   if (days <= 0) return l.whenToday;
   if (days == 1) return l.whenYesterday;
   if (days < 7) return l.whenDaysAgo(days);

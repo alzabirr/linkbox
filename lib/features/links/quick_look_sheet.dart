@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,7 +19,10 @@ import 'links_providers.dart';
 
 /// Opens Quick look (04) for a link.
 Future<void> showQuickLook(BuildContext context, int linkId) =>
-    showBoldSheet<void>(context, builder: (_) => QuickLookSheet(linkId: linkId));
+    showBoldSheet<void>(
+      context,
+      builder: (_) => QuickLookSheet(linkId: linkId),
+    );
 
 class QuickLookSheet extends ConsumerStatefulWidget {
   const QuickLookSheet({super.key, required this.linkId});
@@ -57,33 +60,41 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
     final nav = Navigator.of(context);
     final router = GoRouter.of(context);
 
-    Widget textButton(AppIconData icon, String label, VoidCallback onTap,
-            {Color? color}) =>
-        Expanded(
-          child: Semantics(
-            button: true,
-            label: label,
-            onTap: onTap,
-            excludeSemantics: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTap,
-              child: SizedBox(
-                height: 46,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AppIcon(icon, size: 18, color: color ?? t.text),
-                    const SizedBox(width: 6),
-                    Text(label,
-                        style: AppText.body(14,
-                            weight: FontWeight.w700, color: color ?? t.text)),
-                  ],
+    Widget textButton(
+      AppIconData icon,
+      String label,
+      VoidCallback onTap, {
+      Color? color,
+    }) => Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            height: 46,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AppIcon(icon, size: 18, color: color ?? t.text),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: AppText.body(
+                    14,
+                    weight: FontWeight.w700,
+                    color: color ?? t.text,
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     return BoldSheet(
       padding: const EdgeInsets.fromLTRB(18, 12, 20, 26),
@@ -106,14 +117,21 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text((collection ?? '').toUpperCase(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.display(15,
-                                  letterSpacing: 0.5, color: AppColors.ink)),
+                          child: Text(
+                            (collection ?? '').toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.display(
+                              15,
+                              letterSpacing: 0.5,
+                              color: AppColors.ink,
+                            ),
+                          ),
                         ),
-                        Text(l.linkNumber(link.id.toString().padLeft(3, '0')),
-                            style: AppText.display(15, color: AppColors.ink)),
+                        Text(
+                          l.linkNumber(link.id.toString().padLeft(3, '0')),
+                          style: AppText.display(15, color: AppColors.ink),
+                        ),
                       ],
                     ),
                   ),
@@ -143,13 +161,20 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
                                 color: AppColors.white,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                    color: AppColors.ink, width: 3),
+                                  color: AppColors.ink,
+                                  width: 3,
+                                ),
                                 boxShadow: AppShadows.hard(
-                                    AppShadows.offSm, AppColors.ink),
+                                  AppShadows.offSm,
+                                  AppColors.ink,
+                                ),
                               ),
                               child: const Center(
-                                child: AppIcon(AppIcons.playBig,
-                                    size: 26, color: AppColors.ink),
+                                child: AppIcon(
+                                  AppIcons.playBig,
+                                  size: 26,
+                                  color: AppColors.ink,
+                                ),
                               ),
                             ),
                           ),
@@ -162,23 +187,38 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(link.displayTitle,
-                            maxLines: 4,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.display(22,
-                                height: 1.15, color: AppColors.ink)),
+                        Text(
+                          link.displayTitle,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.display(
+                            22,
+                            height: 1.15,
+                            color: AppColors.ink,
+                          ),
+                        ),
                         if (link.description != null) ...[
                           const SizedBox(height: 6),
-                          Text(link.description!,
-                              maxLines: 5,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.body(14,
-                                  height: 1.5, color: AppColors.ink)),
+                          Text(
+                            link.description!,
+                            maxLines: 5,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body(
+                              14,
+                              height: 1.5,
+                              color: AppColors.ink,
+                            ),
+                          ),
                         ],
                         const SizedBox(height: 6),
-                        Text('${link.domain} · ${savedAgo(context, link.createdAt)}',
-                            style: AppText.body(12,
-                                weight: FontWeight.w600, color: AppColors.ink)),
+                        Text(
+                          '${link.domain} · ${savedAgo(context, link.createdAt)}',
+                          style: AppText.body(
+                            12,
+                            weight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -234,8 +274,15 @@ class _QuickLookSheetState extends ConsumerState<QuickLookSheet> {
                   router.push('/link/${link.id}/edit');
                 }),
                 const SizedBox(width: 8),
-                textButton(AppIcons.moveTo, l.move, () => showMoveSheet(context,
-                    linkIds: [link.id], currentCollectionId: link.collectionId)),
+                textButton(
+                  AppIcons.moveTo,
+                  l.move,
+                  () => showMoveSheet(
+                    context,
+                    linkIds: [link.id],
+                    currentCollectionId: link.collectionId,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 textButton(AppIcons.trash, l.delete, () async {
                   final undo = ref.read(undoDeleteProvider.notifier);

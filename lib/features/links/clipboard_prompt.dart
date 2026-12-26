@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -61,7 +61,9 @@ class _ClipboardPromptHostState extends ConsumerState<ClipboardPromptHost>
       _timer?.cancel();
       if (next != null) {
         _timer = Timer(
-            _autoHide, ref.read(clipboardPromptProvider.notifier).dismiss);
+          _autoHide,
+          ref.read(clipboardPromptProvider.notifier).dismiss,
+        );
       }
     });
     final reduce = AppMotion.reduce(context);
@@ -81,8 +83,9 @@ class _ClipboardPromptHostState extends ConsumerState<ClipboardPromptHost>
                 ? FadeTransition(opacity: anim, child: child)
                 : SlideTransition(
                     position: Tween(
-                            begin: const Offset(0, 1.4), end: Offset.zero)
-                        .animate(anim),
+                      begin: const Offset(0, 1.4),
+                      end: Offset.zero,
+                    ).animate(anim),
                     child: child,
                   ),
             child: url == null
@@ -122,16 +125,20 @@ class _Prompt extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Mascot(MascotMood.happy,
-                      size: 46, bodyColor: AppColors.white),
+                  const Mascot(
+                    MascotMood.happy,
+                    size: 46,
+                    bodyColor: AppColors.white,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l.clipboardTitle,
-                            style:
-                                AppText.display(17, color: AppColors.ink)),
+                        Text(
+                          l.clipboardTitle,
+                          style: AppText.display(17, color: AppColors.ink),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           url.replaceFirst(RegExp(r'^https?://(www\.)?'), ''),

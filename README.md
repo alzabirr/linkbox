@@ -1,17 +1,22 @@
-# linkbox
+# Linkly
 
-A new Flutter project.
+Offline-first Android bookmark manager. The package and database retain the original Linkbox name.
 
-## Getting Started
+Use Flutter 3.50 or later with Dart 3.14. Resolve both the app and the independent launcher icon tool before analyzing a fresh checkout.
 
-This project is a starting point for a Flutter application.
+```sh
+flutter pub get
+(cd tool/icons && dart pub get)
+dart run build_runner build
+flutter analyze
+flutter test
+flutter build apk --debug
+```
 
-A few resources to get you started if this is your first Flutter project:
+After changing the icon assets, run the following from the project root.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+dart --packages=tool/icons/.dart_tool/package_config.json tool/icons/generate.dart
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+See the [modernization report](docs/MODERNIZATION.md) for build verification and remaining limits. Release builds currently use the debug signing configuration. Keep them out of production.

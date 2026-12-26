@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linkbox/app/app.dart';
@@ -9,11 +9,13 @@ import 'package:linkbox/core/widgets/scene_art.dart';
 import 'helpers/test_app.dart';
 
 void main() {
-  testWidgets('add a link by hand, see it as a card, switch to list',
-      (tester) async {
+  testWidgets('add a link by hand, see it as a card, switch to list', (
+    tester,
+  ) async {
     final overrides = await testOverrides();
     await tester.pumpWidget(
-        ProviderScope(overrides: overrides, child: const LinkboxApp()));
+      ProviderScope(overrides: overrides, child: const LinkboxApp()),
+    );
     await tester.pumpAndSettle();
 
     // Empty state + 3 tabs.
@@ -30,15 +32,19 @@ void main() {
     expect(find.textContaining('doesn’t look like a link'), findsOneWidget);
 
     await tester.enterText(
-        find.byType(TextField).last, 'https://example.com/hello');
+      find.byType(TextField).last,
+      'https://example.com/hello',
+    );
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 700)));
+      () => Future<void>.delayed(const Duration(milliseconds: 700)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Found the title, summary and image'), findsOneWidget);
 
     await tester.tap(find.text('Save link'));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(LinkCard), findsOneWidget);

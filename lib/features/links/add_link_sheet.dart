@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -102,9 +102,14 @@ class _AddLinkSheetState extends ConsumerState<AddLinkSheet> {
                   ),
                   if (error != null) ...[
                     const SizedBox(height: 8),
-                    Text(error,
-                        style: AppText.body(13,
-                            weight: FontWeight.w600, color: t.dangerText)),
+                    Text(
+                      error,
+                      style: AppText.body(
+                        13,
+                        weight: FontWeight.w600,
+                        color: t.dangerText,
+                      ),
+                    ),
                   ],
                   if (state.showPreview) ...[
                     const SizedBox(height: 18),
@@ -152,9 +157,14 @@ class _Label extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: AppText.body(14,
-          weight: FontWeight.w700, color: context.tokens.text));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: AppText.body(
+      14,
+      weight: FontWeight.w700,
+      color: context.tokens.text,
+    ),
+  );
 }
 
 /// 58 high field with a sun "Paste" button (06).
@@ -223,9 +233,14 @@ class _LinkField extends StatelessWidget {
               children: [
                 const AppIcon(AppIcons.paste, size: 16, color: AppColors.ink),
                 const SizedBox(width: 6),
-                Text(pasteLabel,
-                    style: AppText.body(13,
-                        weight: FontWeight.w800, color: AppColors.ink)),
+                Text(
+                  pasteLabel,
+                  style: AppText.body(
+                    13,
+                    weight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
               ],
             ),
           ),
@@ -246,7 +261,8 @@ class _Preview extends StatelessWidget {
     final meta = state.meta;
     final loading = state.status == AddLinkStatus.loading;
     final scene = SceneArt(seed: state.url, showBadge: false);
-    final title = meta?.title ??
+    final title =
+        meta?.title ??
         state.url.replaceFirst(RegExp(r'^https?://(www\.)?'), '');
 
     return BoldCard(
@@ -266,27 +282,31 @@ class _Preview extends StatelessWidget {
               radius: AppShape.rSmall,
             ),
             child: ClipRRect(
-              borderRadius:
-                  BorderRadius.circular(AppShape.rSmall - AppShape.stroke),
+              borderRadius: BorderRadius.circular(
+                AppShape.rSmall - AppShape.stroke,
+              ),
               child: loading
                   ? const Center(
                       child: SizedBox(
                         width: 24,
                         height: 24,
                         child: CircularProgressIndicator(
-                            strokeWidth: 3, color: AppColors.ink),
+                          strokeWidth: 3,
+                          color: AppColors.ink,
+                        ),
                       ),
                     )
                   : meta?.imageUrl == null
-                      ? scene
-                      : CachedNetworkImage(
-                          imageUrl: meta!.imageUrl!,
-                          fit: BoxFit.cover,
-                          fadeInDuration: AppMotion.select,
-                fadeOutDuration: Duration.zero,
-                placeholder: (_, _) => const ColoredBox(color: AppColors.sand),
-                          errorWidget: (_, _, _) => scene,
-                        ),
+                  ? scene
+                  : CachedNetworkImage(
+                      imageUrl: meta!.imageUrl!,
+                      fit: BoxFit.cover,
+                      fadeInDuration: AppMotion.select,
+                      fadeOutDuration: Duration.zero,
+                      placeholder: (_, _) =>
+                          const ColoredBox(color: AppColors.sand),
+                      errorWidget: (_, _, _) => scene,
+                    ),
             ),
           ),
           const SizedBox(width: 12),
@@ -298,8 +318,11 @@ class _Preview extends StatelessWidget {
                   title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.display(17,
-                      height: 1.15, color: AppColors.ink),
+                  style: AppText.display(
+                    17,
+                    height: 1.15,
+                    color: AppColors.ink,
+                  ),
                 ),
                 if (meta?.description != null) ...[
                   const SizedBox(height: 4),
@@ -307,15 +330,17 @@ class _Preview extends StatelessWidget {
                     meta!.description!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.body(13,
-                        height: 1.4, color: AppColors.ink),
+                    style: AppText.body(13, height: 1.4, color: AppColors.ink),
                   ),
                 ],
                 const SizedBox(height: 4),
                 Text(
                   state.domain,
-                  style: AppText.body(12,
-                      weight: FontWeight.w700, color: AppColors.ink),
+                  style: AppText.body(
+                    12,
+                    weight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
                 ),
               ],
             ),
@@ -357,19 +382,26 @@ class _StatusLine extends StatelessWidget {
               color: AppColors.mint,
               shape: BoxShape.circle,
               border: Border.all(
-                  color: AppColors.ink, width: AppShape.strokeThin),
+                color: AppColors.ink,
+                width: AppShape.strokeThin,
+              ),
             ),
             child: const Center(
-              child: AppIcon(AppIcons.check,
-                  size: 11, strokeWidth: 4, color: AppColors.ink),
+              child: AppIcon(
+                AppIcons.check,
+                size: 11,
+                strokeWidth: 4,
+                color: AppColors.ink,
+              ),
             ),
           ),
           const SizedBox(width: 8),
         ],
         Expanded(
-          child: Text(text,
-              style:
-                  AppText.body(13, weight: FontWeight.w600, color: color)),
+          child: Text(
+            text,
+            style: AppText.body(13, weight: FontWeight.w600, color: color),
+          ),
         ),
       ],
     );

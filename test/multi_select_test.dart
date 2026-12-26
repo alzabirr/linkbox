@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linkbox/app/app.dart';
@@ -21,9 +21,11 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 150));
     });
     await tester.pumpWidget(
-        UncontrolledProviderScope(container: c, child: const LinkboxApp()));
+      UncontrolledProviderScope(container: c, child: const LinkboxApp()),
+    );
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
 
     final cards = find.byType(LinkCard);
@@ -40,7 +42,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete 3 links'));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Deleted 3 links'), findsOneWidget);
@@ -48,7 +51,8 @@ void main() {
 
     await tester.tap(find.text('Undo'));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(LinkCard), findsNWidgets(4));
   });

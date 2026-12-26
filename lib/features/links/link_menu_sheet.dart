@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,44 +38,53 @@ class _LinkMenu extends ConsumerWidget {
     // Read now: this sheet (and its ref) is gone when the dialog answers.
     final undo = ref.read(undoDeleteProvider.notifier);
 
-    Widget row(AppIconData icon, Color bg, String label, VoidCallback onTap,
-            {Color? color}) =>
-        Semantics(
-          button: true,
-          label: label,
-          onTap: onTap,
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: SizedBox(
-              height: 56,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: boldBox(
-                        fill: bg,
-                        outline: AppColors.ink,
-                        radius: AppShape.rTiny,
-                      ),
-                      child: Center(
-                        child: AppIcon(icon, size: 19, color: AppColors.ink),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Text(label,
-                        style: AppText.body(16,
-                            weight: FontWeight.w700, color: color ?? t.text)),
-                  ],
+    Widget row(
+      AppIconData icon,
+      Color bg,
+      String label,
+      VoidCallback onTap, {
+      Color? color,
+    }) => Semantics(
+      button: true,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: boldBox(
+                    fill: bg,
+                    outline: AppColors.ink,
+                    radius: AppShape.rTiny,
+                  ),
+                  child: Center(
+                    child: AppIcon(icon, size: 19, color: AppColors.ink),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 14),
+                Text(
+                  label,
+                  style: AppText.body(
+                    16,
+                    weight: FontWeight.w700,
+                    color: color ?? t.text,
+                  ),
+                ),
+              ],
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     return BoldSheet(
       padding: const EdgeInsets.fromLTRB(16, 12, 18, 24),
@@ -100,11 +109,12 @@ class _LinkMenu extends ConsumerWidget {
                     ),
                     child: Center(
                       child: AppIcon(
-                          link.kind == LinkKind.video
-                              ? AppIcons.play
-                              : AppIcons.lines,
-                          size: 20,
-                          color: AppColors.ink),
+                        link.kind == LinkKind.video
+                            ? AppIcons.play
+                            : AppIcons.lines,
+                        size: 20,
+                        color: AppColors.ink,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -112,20 +122,29 @@ class _LinkMenu extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(link.displayTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.body(15,
-                                weight: FontWeight.w800, color: AppColors.ink)),
+                        Text(
+                          link.displayTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            15,
+                            weight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         Text(
-                            collection == null
-                                ? link.domain
-                                : l.linkSubtitle(link.domain, collection),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.body(12,
-                                weight: FontWeight.w600, color: AppColors.ink)),
+                          collection == null
+                              ? link.domain
+                              : l.linkSubtitle(link.domain, collection),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body(
+                            12,
+                            weight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -155,8 +174,11 @@ class _LinkMenu extends ConsumerWidget {
             const SizedBox(height: 8),
             row(AppIcons.moveTo, AppColors.grape, l.moveToCollection, () {
               nav.pop();
-              showMoveSheet(page,
-                  linkIds: [link.id], currentCollectionId: link.collectionId);
+              showMoveSheet(
+                page,
+                linkIds: [link.id],
+                currentCollectionId: link.collectionId,
+              );
             }),
             const SizedBox(height: 8),
             row(AppIcons.selectMore, AppColors.white, l.selectMore, () {

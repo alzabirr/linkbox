@@ -9,13 +9,11 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Opened from the Android share sheet. Runs `shareMain()` in
- * lib/share_main.dart on a see-through window, so the "Saved!" card
+ * lib/main.dart on a see-through window, so the "Saved!" card
  * shows on top of the app the user shared from.
  */
 class ShareActivity : FlutterActivity() {
     override fun getDartEntrypointFunctionName() = "shareMain"
-
-    override fun getDartEntrypointLibraryUri() = "package:linkbox/share_main.dart"
 
     override fun getBackgroundMode() = BackgroundMode.transparent
 

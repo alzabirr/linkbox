@@ -1,10 +1,5 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:media_store_plus/media_store_plus.dart';
-import 'package:path_provider/path_provider.dart';
 
 /// A backup file in Download/Linkly.
 class BackupFileInfo {
@@ -34,35 +29,20 @@ class FileStore {
   FileStore();
 
   static const _channel = MethodChannel('linkbox/files');
-  static const folder = 'Linkly';
-  static bool _ready = false;
 
-  Future<void> _init() async {
-    if (_ready) return;
-    await MediaStore.ensureInitialized();
-    MediaStore.appFolder = folder;
-    _ready = true;
-  }
-
-  /// Writes [content] to Download/Linkly/[fileName]; returns the saved name.
+  /// Returns the actual name, including any suffix added for a duplicate.
   Future<String> saveToDownloads(String fileName, String content) async {
     try {
-      await _init();
-      final temp = File('${(await getTemporaryDirectory()).path}/$fileName');
-      await temp.writeAsString(content);
-      final info = await MediaStore().saveFile(
-        tempFilePath: temp.path,
-        dirType: DirType.download,
-        dirName: DirName.download,
-      );
-      // media_store_plus moves the temp file, so it may already be gone.
-      if (await temp.exists()) await temp.delete();
-      if (info == null) throw const FileStoreException();
-      return info.name;
-    } on FileStoreException {
-      rethrow;
-    } catch (e) {
-      debugPrint('Linkly: saving $fileName failed: $e');
+      final args = {'name': fileName, 'content': content};
+      // Android 7–9 may first need a runtime storage permission.
+      final name =
+          await _channel.invokeMethod<String>('saveText', args) ??
+          await _channel.invokeMethod<String>('saveText', args);
+      if (name == null) throw const FileStoreException();
+      return name;
+    } on PlatformException {
+      throw const FileStoreException();
+    } on MissingPluginException {
       throw const FileStoreException();
     }
   }
@@ -78,7 +58,8 @@ class FileStore {
             name: r['name'] as String,
             size: (r['size'] as num).toInt(),
             modified: DateTime.fromMillisecondsSinceEpoch(
-                (r['modified'] as num).toInt()),
+              (r['modified'] as num).toInt(),
+            ),
           ),
       ];
     } on PlatformException {
@@ -90,7 +71,9 @@ class FileStore {
 
   Future<String> readUri(String uri) async {
     try {
-      final text = await _channel.invokeMethod<String>('readText', {'uri': uri});
+      final text = await _channel.invokeMethod<String>('readText', {
+        'uri': uri,
+      });
       if (text == null) throw const FileStoreException();
       return text;
     } on PlatformException {

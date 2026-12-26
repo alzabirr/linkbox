@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/tokens.dart';
@@ -27,11 +27,7 @@ Future<bool> showMoveSheet(
 }
 
 class MoveSheet extends ConsumerStatefulWidget {
-  const MoveSheet({
-    super.key,
-    required this.linkIds,
-    this.currentCollectionId,
-  });
+  const MoveSheet({super.key, required this.linkIds, this.currentCollectionId});
 
   final List<int> linkIds;
   final int? currentCollectionId;
@@ -44,9 +40,7 @@ class _MoveSheetState extends ConsumerState<MoveSheet> {
   late int? _selected = widget.currentCollectionId;
 
   Future<void> _move() async {
-    await ref
-        .read(linkRepositoryProvider)
-        .moveLinks(widget.linkIds, _selected);
+    await ref.read(linkRepositoryProvider).moveLinks(widget.linkIds, _selected);
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -90,11 +84,12 @@ class _MoveSheetState extends ConsumerState<MoveSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.moveTitle(widget.linkIds.length),
-                    style: AppText.display(26, color: t.text)),
+                Text(
+                  l.moveTitle(widget.linkIds.length),
+                  style: AppText.display(26, color: t.text),
+                ),
                 const SizedBox(height: 10),
-                Text(l.moveHelp,
-                    style: AppText.body(14, color: t.muted)),
+                Text(l.moveHelp, style: AppText.body(14, color: t.muted)),
               ],
             ),
           ),
@@ -125,9 +120,14 @@ class _MoveSheetState extends ConsumerState<MoveSheet> {
               children: [
                 AppIcon(AppIcons.plus, size: 18, color: t.text),
                 const SizedBox(width: 8),
-                Text(l.newCollection,
-                    style: AppText.body(15,
-                        weight: FontWeight.w700, color: t.text)),
+                Text(
+                  l.newCollection,
+                  style: AppText.body(
+                    15,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
+                ),
               ],
             ),
           ),
@@ -182,8 +182,7 @@ class _Row extends StatelessWidget {
               radius: AppShape.rTiny,
             ),
             child: Center(
-              child: AppIcon(AppIcons.folder,
-                  size: 20, color: AppColors.ink),
+              child: AppIcon(AppIcons.folder, size: 20, color: AppColors.ink),
             ),
           ),
           const SizedBox(width: 12),
@@ -192,13 +191,19 @@ class _Row extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body(16, weight: FontWeight.w700, color: fg)),
-                Text(count,
-                    style: AppText.body(12,
-                        color: selected ? AppColors.ink : t.muted)),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body(16, weight: FontWeight.w700, color: fg),
+                ),
+                Text(
+                  count,
+                  style: AppText.body(
+                    12,
+                    color: selected ? AppColors.ink : t.muted,
+                  ),
+                ),
               ],
             ),
           ),
@@ -207,10 +212,16 @@ class _Row extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: const BoxDecoration(
-                  color: AppColors.ink, shape: BoxShape.circle),
+                color: AppColors.ink,
+                shape: BoxShape.circle,
+              ),
               child: const Center(
-                child: AppIcon(AppIcons.check,
-                    size: 15, strokeWidth: 3.4, color: AppColors.white),
+                child: AppIcon(
+                  AppIcons.check,
+                  size: 15,
+                  strokeWidth: 3.4,
+                  color: AppColors.white,
+                ),
               ),
             ),
         ],

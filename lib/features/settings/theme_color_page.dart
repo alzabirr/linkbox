@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/tokens.dart';
@@ -30,10 +30,10 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
   }
 
   void _pick(Color c) => setState(() {
-        _picked = c;
-        _hex.text = toHex(c);
-        _hexError = false;
-      });
+    _picked = c;
+    _hex.text = toHex(c);
+    _hexError = false;
+  });
 
   void _typed(String text) {
     final c = parseHex(text);
@@ -48,22 +48,34 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
     final l = AppLocalizations.of(context);
     final t = context.tokens;
     final names = [
-      l.colorOrange, l.colorSun, l.colorMint, l.colorSky,
-      l.colorGrape, l.colorPink, l.colorPeach, l.colorLime,
-      l.colorTeal, l.colorCoral, l.colorLilac, l.colorSand,
+      l.colorOrange,
+      l.colorSun,
+      l.colorMint,
+      l.colorSky,
+      l.colorGrape,
+      l.colorPink,
+      l.colorPeach,
+      l.colorLime,
+      l.colorTeal,
+      l.colorCoral,
+      l.colorLilac,
+      l.colorSand,
     ];
 
     Widget chip(String label, Color fill, {bool ink = false}) => Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          decoration: boldBox(
-              fill: fill, outline: AppColors.ink, radius: 17),
-          child: Text(label,
-              style: AppText.body(13,
-                  weight: FontWeight.w700,
-                  color: ink ? AppColors.white : AppColors.ink)),
-        );
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alignment: Alignment.center,
+      decoration: boldBox(fill: fill, outline: AppColors.ink, radius: 17),
+      child: Text(
+        label,
+        style: AppText.body(
+          13,
+          weight: FontWeight.w700,
+          color: ink ? AppColors.white : AppColors.ink,
+        ),
+      ),
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -82,8 +94,10 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
                   const SizedBox(width: 12),
                   Semantics(
                     header: true,
-                    child: Text(l.themeColorTitle,
-                        style: AppText.display(26, color: t.text)),
+                    child: Text(
+                      l.themeColorTitle,
+                      style: AppText.display(26, color: t.text),
+                    ),
                   ),
                 ],
               ),
@@ -101,9 +115,14 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l.previewLabel,
-                            style: AppText.body(13,
-                                weight: FontWeight.w700, color: AppColors.ink)),
+                        Text(
+                          l.previewLabel,
+                          style: AppText.body(
+                            13,
+                            weight: FontWeight.w700,
+                            color: AppColors.ink,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         Row(
                           children: [
@@ -126,12 +145,18 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
                                   outline: AppColors.ink,
                                   radius: AppShape.rControlSm,
                                   shadow: AppShadows.hard(
-                                      AppShadows.offSm, AppColors.ink),
+                                    AppShadows.offSm,
+                                    AppColors.ink,
+                                  ),
                                 ),
-                                child: Text(l.saveLink,
-                                    style: AppText.body(15,
-                                        weight: FontWeight.w800,
-                                        color: AppColors.ink)),
+                                child: Text(
+                                  l.saveLink,
+                                  style: AppText.body(
+                                    15,
+                                    weight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -141,16 +166,18 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 3),
                               decoration: boldBox(
-                                  fill: _picked,
-                                  outline: AppColors.ink,
-                                  radius: 17),
+                                fill: _picked,
+                                outline: AppColors.ink,
+                                radius: 17,
+                              ),
                               child: Container(
                                 width: AppSizes.switchThumb,
                                 height: AppSizes.switchThumb,
                                 decoration: boldBox(
-                                    fill: AppColors.white,
-                                    outline: AppColors.ink,
-                                    radius: 12),
+                                  fill: AppColors.white,
+                                  outline: AppColors.ink,
+                                  radius: 12,
+                                ),
                               ),
                             ),
                           ],
@@ -159,8 +186,7 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Text(l.pickAColor,
-                      style: AppText.display(18, color: t.text)),
+                  Text(l.pickAColor, style: AppText.display(18, color: t.text)),
                   const SizedBox(height: 10),
                   GridView.count(
                     crossAxisCount: 4,
@@ -175,16 +201,22 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
                         _BigSwatch(
                           color: AppColors.accents[i],
                           name: names[i],
-                          selected: AppColors.accents[i].toARGB32() ==
+                          selected:
+                              AppColors.accents[i].toARGB32() ==
                               _picked.toARGB32(),
                           onTap: () => _pick(AppColors.accents[i]),
                         ),
                     ],
                   ),
                   const SizedBox(height: 18),
-                  Text(l.hexLabel,
-                      style: AppText.body(14,
-                          weight: FontWeight.w700, color: t.text)),
+                  Text(
+                    l.hexLabel,
+                    style: AppText.body(
+                      14,
+                      weight: FontWeight.w700,
+                      color: t.text,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -221,17 +253,23 @@ class _ThemeColorPageState extends ConsumerState<ThemeColorPage> {
                         width: 52,
                         height: 52,
                         decoration: boldBox(
-                            fill: _picked,
-                            outline: t.outline,
-                            radius: AppShape.rControlSm),
+                          fill: _picked,
+                          outline: t.outline,
+                          radius: AppShape.rControlSm,
+                        ),
                       ),
                     ],
                   ),
                   if (_hexError) ...[
                     const SizedBox(height: 6),
-                    Text(l.hexInvalid,
-                        style: AppText.body(13,
-                            weight: FontWeight.w600, color: t.dangerText)),
+                    Text(
+                      l.hexInvalid,
+                      style: AppText.body(
+                        13,
+                        weight: FontWeight.w600,
+                        color: t.dangerText,
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -288,18 +326,29 @@ class _BigSwatch extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: const BoxDecoration(
-                  color: AppColors.ink, shape: BoxShape.circle),
+                color: AppColors.ink,
+                shape: BoxShape.circle,
+              ),
               child: const Center(
-                child: AppIcon(AppIcons.check,
-                    size: 13, strokeWidth: 3.6, color: AppColors.white),
+                child: AppIcon(
+                  AppIcons.check,
+                  size: 13,
+                  strokeWidth: 3.6,
+                  color: AppColors.white,
+                ),
               ),
             ),
           const Spacer(),
-          Text(name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.body(11,
-                  weight: FontWeight.w800, color: AppColors.ink)),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.body(
+              11,
+              weight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
         ],
       ),
     );

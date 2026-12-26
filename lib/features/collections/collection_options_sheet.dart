@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -40,54 +40,63 @@ class _Options extends ConsumerWidget {
     final page = nav.context;
     final repo = ref.read(collectionRepositoryProvider);
 
-    Widget row(AppIconData icon, Color bg, String label, String sub,
-            VoidCallback onTap, {Color? color}) =>
-        Semantics(
-          button: true,
-          label: '$label. $sub',
-          onTap: onTap,
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 60),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: boldBox(
-                          fill: bg,
-                          outline: AppColors.ink,
-                          radius: AppShape.rTiny),
-                      child: Center(
-                        child: AppIcon(icon, size: 19, color: AppColors.ink),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(label,
-                              style: AppText.body(16,
-                                  weight: FontWeight.w700,
-                                  color: color ?? t.text)),
-                          const SizedBox(height: 1),
-                          Text(sub,
-                              style: AppText.body(12, color: t.muted)),
-                        ],
-                      ),
-                    ),
-                  ],
+    Widget row(
+      AppIconData icon,
+      Color bg,
+      String label,
+      String sub,
+      VoidCallback onTap, {
+      Color? color,
+    }) => Semantics(
+      button: true,
+      label: '$label. $sub',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: boldBox(
+                    fill: bg,
+                    outline: AppColors.ink,
+                    radius: AppShape.rTiny,
+                  ),
+                  child: Center(
+                    child: AppIcon(icon, size: 19, color: AppColors.ink),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: AppText.body(
+                          16,
+                          weight: FontWeight.w700,
+                          color: color ?? t.text,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(sub, style: AppText.body(12, color: t.muted)),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     return BoldSheet(
       padding: const EdgeInsets.fromLTRB(16, 12, 18, 24),
@@ -103,15 +112,17 @@ class _Options extends ConsumerWidget {
                     width: 52,
                     height: 52,
                     decoration: boldBox(
-                        fill: collection.color,
-                        outline: t.outline,
-                        radius: AppShape.rControlSm),
+                      fill: collection.color,
+                      outline: t.outline,
+                      radius: AppShape.rControlSm,
+                    ),
                     child: Center(
                       child: AppIcon(
-                          AppIcons.collectionIcons[collection.icon] ??
-                              AppIcons.star,
-                          size: 24,
-                          color: AppColors.ink),
+                        AppIcons.collectionIcons[collection.icon] ??
+                            AppIcons.star,
+                        size: 24,
+                        color: AppColors.ink,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -119,54 +130,85 @@ class _Options extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(collection.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.display(24, color: t.text)),
-                        Text(l.linkCount(links.length),
-                            style: AppText.body(13,
-                                weight: FontWeight.w600, color: t.text)),
+                        Text(
+                          collection.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.display(24, color: t.text),
+                        ),
+                        Text(
+                          l.linkCount(links.length),
+                          style: AppText.body(
+                            13,
+                            weight: FontWeight.w600,
+                            color: t.text,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            row(AppIcons.edit, AppColors.white, l.optRename, l.optRenameSub, () {
-              nav.pop();
-              showCollectionSheet(page, editing: collection);
-            }),
+            row(
+              AppIcons.edit,
+              AppColors.white,
+              l.optRename,
+              l.optRenameSub,
+              () {
+                nav.pop();
+                showCollectionSheet(page, editing: collection);
+              },
+            ),
             row(AppIcons.palette, AppColors.sun, l.optColor, l.optColorSub, () {
               nav.pop();
               showCollectionSheet(page, editing: collection);
             }),
-            row(AppIcons.pin, AppColors.sky,
-                collection.pinned ? l.optUnpin : l.optPin, l.optPinSub, () {
-              nav.pop();
-              repo.setPinned(collection.id, !collection.pinned);
-            }),
-            if (links.isNotEmpty)
-              row(AppIcons.shareUp, AppColors.mint, l.optShare,
-                  l.optShareSub(links.length), () {
+            row(
+              AppIcons.pin,
+              AppColors.sky,
+              collection.pinned ? l.optUnpin : l.optPin,
+              l.optPinSub,
+              () {
                 nav.pop();
-                SharePlus.instance.share(ShareParams(
-                  subject: collection.name,
-                  text: links.map((e) => e.url).join('\n'),
-                ));
-              }),
-            row(AppIcons.trash, AppColors.danger, l.optDelete, l.optDeleteSub,
-                () async {
-              final ok = await showConfirmDialog(
-                context,
-                title: l.deleteCollectionTitle(collection.name),
-                body: l.optDeleteSub,
-                confirm: l.optDelete,
-                cancel: l.keepIt,
-              );
-              if (!ok) return;
-              await repo.delete(collection.id);
-              nav.pop(true);
-            }, color: t.dangerText),
+                repo.setPinned(collection.id, !collection.pinned);
+              },
+            ),
+            if (links.isNotEmpty)
+              row(
+                AppIcons.shareUp,
+                AppColors.mint,
+                l.optShare,
+                l.optShareSub(links.length),
+                () {
+                  nav.pop();
+                  SharePlus.instance.share(
+                    ShareParams(
+                      subject: collection.name,
+                      text: links.map((e) => e.url).join('\n'),
+                    ),
+                  );
+                },
+              ),
+            row(
+              AppIcons.trash,
+              AppColors.danger,
+              l.optDelete,
+              l.optDeleteSub,
+              () async {
+                final ok = await showConfirmDialog(
+                  context,
+                  title: l.deleteCollectionTitle(collection.name),
+                  body: l.optDeleteSub,
+                  confirm: l.optDelete,
+                  cancel: l.keepIt,
+                );
+                if (!ok) return;
+                await repo.delete(collection.id);
+                nav.pop(true);
+              },
+              color: t.dangerText,
+            ),
           ],
         ),
       ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../app/theme/tokens.dart';
@@ -29,13 +29,12 @@ class ThemeSettingsState {
     bool? amoled,
     bool? dynamicColor,
     Color? accent,
-  }) =>
-      ThemeSettingsState(
-        mode: mode ?? this.mode,
-        amoled: amoled ?? this.amoled,
-        dynamicColor: dynamicColor ?? this.dynamicColor,
-        accent: accent ?? this.accent,
-      );
+  }) => ThemeSettingsState(
+    mode: mode ?? this.mode,
+    amoled: amoled ?? this.amoled,
+    dynamicColor: dynamicColor ?? this.dynamicColor,
+    accent: accent ?? this.accent,
+  );
 }
 
 /// Light / dark / system, AMOLED, dynamic color and accent, saved in
@@ -47,11 +46,14 @@ class ThemeSettings extends _$ThemeSettings {
     final p = ref.watch(sharedPrefsProvider);
     final hex = p.getString('accent');
     return ThemeSettingsState(
-      mode: ThemeMode.values.asNameMap()[p.getString('theme_mode')] ??
+      mode:
+          ThemeMode.values.asNameMap()[p.getString('theme_mode')] ??
           ThemeMode.light,
       amoled: p.getBool('amoled') ?? false,
       dynamicColor: p.getBool('dynamic_color') ?? false,
-      accent: hex == null ? AppColors.primary : parseHex(hex) ?? AppColors.primary,
+      accent: hex == null
+          ? AppColors.primary
+          : parseHex(hex) ?? AppColors.primary,
     );
   }
 
@@ -95,8 +97,9 @@ enum TapAction { quickLook, open, copy }
 class TapActionSetting extends _$TapActionSetting {
   @override
   TapAction build() =>
-      TapAction.values.asNameMap()[
-          ref.watch(sharedPrefsProvider).getString('tap_action')] ??
+      TapAction.values.asNameMap()[ref
+          .watch(sharedPrefsProvider)
+          .getString('tap_action')] ??
       TapAction.quickLook;
 
   void set(TapAction a) {

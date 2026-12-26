@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,7 +29,12 @@ class SettingsPage extends ConsumerWidget {
     final tap = ref.watch(tapActionSettingProvider);
     final last = ref.watch(lastBackupProvider);
     final accentNames = [
-      l.colorOrange, l.colorSun, l.colorMint, l.colorSky, l.colorGrape, l.colorPink,
+      l.colorOrange,
+      l.colorSun,
+      l.colorMint,
+      l.colorSky,
+      l.colorGrape,
+      l.colorPink,
     ];
 
     Widget section(String title, List<Widget> children, {double gap = 10}) =>
@@ -48,28 +53,36 @@ class SettingsPage extends ConsumerWidget {
           ),
         );
 
-    Widget switchRow(String title, String hint, bool value,
-            ValueChanged<bool> onChanged) =>
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: AppText.body(15,
-                            weight: FontWeight.w700, color: t.text)),
-                    Text(hint, style: AppText.body(12, color: t.muted)),
-                  ],
+    Widget switchRow(
+      String title,
+      String hint,
+      bool value,
+      ValueChanged<bool> onChanged,
+    ) => ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppText.body(
+                    15,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              BoldSwitch(value: value, onChanged: onChanged, label: title),
-            ],
+                Text(hint, style: AppText.body(12, color: t.muted)),
+              ],
+            ),
           ),
-        );
+          const SizedBox(width: 8),
+          BoldSwitch(value: value, onChanged: onChanged, label: title),
+        ],
+      ),
+    );
 
     return SafeArea(
       bottom: false,
@@ -108,19 +121,32 @@ class SettingsPage extends ConsumerWidget {
                       ThemeMode.system: l.themeSystem,
                     },
                   ),
-                  switchRow(l.pureBlack, l.pureBlackHint, theme.amoled,
-                      themeCtl.setAmoled),
-                  switchRow(l.matchWallpaper, l.matchWallpaperHint,
-                      theme.dynamicColor, themeCtl.setDynamicColor),
+                  switchRow(
+                    l.pureBlack,
+                    l.pureBlackHint,
+                    theme.amoled,
+                    themeCtl.setAmoled,
+                  ),
+                  switchRow(
+                    l.matchWallpaper,
+                    l.matchWallpaperHint,
+                    theme.dynamicColor,
+                    themeCtl.setDynamicColor,
+                  ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
                         children: [
                           Expanded(
-                            child: Text(l.accentColor,
-                                style: AppText.body(15,
-                                    weight: FontWeight.w700, color: t.text)),
+                            child: Text(
+                              l.accentColor,
+                              style: AppText.body(
+                                15,
+                                weight: FontWeight.w700,
+                                color: t.text,
+                              ),
+                            ),
                           ),
                           // "More colors" → Theme color (25).
                           Semantics(
@@ -135,12 +161,19 @@ class SettingsPage extends ConsumerWidget {
                                 height: AppSizes.minTouch,
                                 child: Row(
                                   children: [
-                                    Text(l.moreColors,
-                                        style: AppText.body(13,
-                                            weight: FontWeight.w700,
-                                            color: t.text)),
-                                    AppIcon(AppIcons.chevronRight,
-                                        size: 16, color: t.text),
+                                    Text(
+                                      l.moreColors,
+                                      style: AppText.body(
+                                        13,
+                                        weight: FontWeight.w700,
+                                        color: t.text,
+                                      ),
+                                    ),
+                                    AppIcon(
+                                      AppIcons.chevronRight,
+                                      size: 16,
+                                      color: t.text,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -157,7 +190,8 @@ class SettingsPage extends ConsumerWidget {
                             AccentSwatch(
                               color: AppColors.accents[i],
                               label: accentNames[i],
-                              selected: !theme.dynamicColor &&
+                              selected:
+                                  !theme.dynamicColor &&
                                   AppColors.accents[i].toARGB32() ==
                                       theme.accent.toARGB32(),
                               onTap: () =>
@@ -226,9 +260,10 @@ class _RowCard extends StatelessWidget {
             width: AppSizes.iconBox,
             height: AppSizes.iconBox,
             decoration: boldBox(
-                fill: AppColors.white,
-                outline: AppColors.ink,
-                radius: AppShape.rSmall),
+              fill: AppColors.white,
+              outline: AppColors.ink,
+              radius: AppShape.rSmall,
+            ),
             child: Center(child: AppIcon(icon, color: AppColors.ink)),
           ),
           const SizedBox(width: 12),
@@ -236,17 +271,30 @@ class _RowCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: AppText.body(16,
-                        weight: FontWeight.w800, color: AppColors.ink)),
-                Text(subtitle,
-                    style: AppText.body(12,
-                        weight: FontWeight.w600, color: AppColors.ink)),
+                Text(
+                  title,
+                  style: AppText.body(
+                    16,
+                    weight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: AppText.body(
+                    12,
+                    weight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
               ],
             ),
           ),
-          const AppIcon(AppIcons.chevronRight,
-              strokeWidth: 2.8, color: AppColors.ink),
+          const AppIcon(
+            AppIcons.chevronRight,
+            strokeWidth: 2.8,
+            color: AppColors.ink,
+          ),
         ],
       ),
     );

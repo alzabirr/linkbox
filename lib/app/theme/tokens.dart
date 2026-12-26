@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every color in the app. Widgets read the mode-dependent ones through
 /// [AppTokens] (`context.tokens`) and only use these directly for fixed

@@ -15,9 +15,11 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpWidget(
-        UncontrolledProviderScope(container: c, child: const LinkboxApp()));
+      UncontrolledProviderScope(container: c, child: const LinkboxApp()),
+    );
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(LinkCard));
@@ -30,7 +32,8 @@ void main() {
     expect(find.text('Delete this link?'), findsOneWidget);
     await tester.tap(find.text('Delete 1 link'));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Deleted 1 link'), findsOneWidget);
     expect(find.byType(LinkCard), findsNothing);
@@ -38,7 +41,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400)); // bar slides in
     await tester.tap(find.text('Undo'));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(LinkCard), findsOneWidget);
   });

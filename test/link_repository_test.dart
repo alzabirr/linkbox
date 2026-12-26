@@ -33,8 +33,10 @@ void main() {
 
   test('refuses the same link twice, even with tracking params', () async {
     await repo.add('https://www.example.com/a/');
-    expect(() => repo.add('https://example.com/a?utm_source=x'),
-        throwsA(isA<DuplicateLinkException>()));
+    expect(
+      () => repo.add('https://example.com/a?utm_source=x'),
+      throwsA(isA<DuplicateLinkException>()),
+    );
   });
 
   test('marks broken pages as failed, and Try again re-fetches', () async {
@@ -93,11 +95,13 @@ void main() {
   test('edit saves title, summary and own picture', () async {
     final id = await repo.add('https://example.com/a');
     await settle();
-    await repo.updateDetails(id,
-        title: '  My title ',
-        description: '',
-        imageUrl: null,
-        customImagePath: '/tmp/x.jpg');
+    await repo.updateDetails(
+      id,
+      title: '  My title ',
+      description: '',
+      imageUrl: null,
+      customImagePath: '/tmp/x.jpg',
+    );
     final link = (await repo.findById(id))!;
     expect(link.title, 'My title');
     expect(link.description, isNull);

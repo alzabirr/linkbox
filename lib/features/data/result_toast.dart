@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../app/theme/typography.dart';
@@ -36,15 +36,24 @@ class ResultToast extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Center(
-                child: AppIcon(error ? AppIcons.close : AppIcons.check,
-                    size: 14, strokeWidth: 3.6, color: AppColors.ink),
+                child: AppIcon(
+                  error ? AppIcons.close : AppIcons.check,
+                  size: 14,
+                  strokeWidth: 3.6,
+                  color: AppColors.ink,
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(text,
-                  style: AppText.body(14,
-                      weight: FontWeight.w600, color: AppColors.white)),
+              child: Text(
+                text,
+                style: AppText.body(
+                  14,
+                  weight: FontWeight.w600,
+                  color: AppColors.white,
+                ),
+              ),
             ),
           ],
         ),
@@ -67,12 +76,13 @@ mixin ToastHost<T extends StatefulWidget> on State<T> {
   }
 
   Widget toastLayer() => AnimatedSwitcher(
-        duration: AppMotion.select,
-        child: toast == null
-            ? const SizedBox.shrink()
-            : ResultToast(
-                key: ValueKey(_toastId),
-                text: toast!.text,
-                error: toast!.error),
-      );
+    duration: AppMotion.select,
+    child: toast == null
+        ? const SizedBox.shrink()
+        : ResultToast(
+            key: ValueKey(_toastId),
+            text: toast!.text,
+            error: toast!.error,
+          ),
+  );
 }

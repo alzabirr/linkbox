@@ -71,7 +71,9 @@ class BackupFormat {
     final map = {
       'app': 'linkbox',
       'version': version,
-      'exportedAt': (data.exportedAt ?? DateTime.now()).toUtc().toIso8601String(),
+      'exportedAt': (data.exportedAt ?? DateTime.now())
+          .toUtc()
+          .toIso8601String(),
       'collections': [
         for (final c in data.collections)
           {
@@ -141,14 +143,17 @@ class BackupFormat {
             imageUrl: str(l['imageUrl']),
             siteName: str(l['siteName']),
             kind: str(l['kind']),
-            collectionId: l['collectionId'] is int ? l['collectionId'] as int : null,
+            collectionId: l['collectionId'] is int
+                ? l['collectionId'] as int
+                : null,
             createdAt: date(l['createdAt']),
           ),
     ];
     return BackupData(
-        collections: collections,
-        links: links,
-        exportedAt: date(root['exportedAt']));
+      collections: collections,
+      links: links,
+      exportedAt: date(root['exportedAt']),
+    );
   }
 
   // ------------------------------------------------------- Bookmark HTML
@@ -165,7 +170,9 @@ class BackupFormat {
 
     final b = StringBuffer()
       ..writeln('<!DOCTYPE NETSCAPE-Bookmark-file-1>')
-      ..writeln('<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">')
+      ..writeln(
+        '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
+      )
       ..writeln('<TITLE>Bookmarks</TITLE>')
       ..writeln('<H1>Bookmarks</H1>')
       ..writeln('<DL><p>');
@@ -207,16 +214,16 @@ class BackupFormat {
 
     String plain(String s) => html.parseFragment(s).text?.trim() ?? '';
     String? attr(String attrs, String name) => RegExp(
-          '$name\\s*=\\s*"([^"]*)"',
-          caseSensitive: false,
-        ).firstMatch(attrs)?.group(1);
+      '$name\\s*=\\s*"([^"]*)"',
+      caseSensitive: false,
+    ).firstMatch(attrs)?.group(1);
 
     for (final m in tags.allMatches(text)) {
       final tag = m.group(0)!.toLowerCase();
       if (tag.startsWith('<h3')) {
-        final isBar = (m.group(1) ?? '')
-            .toLowerCase()
-            .contains('personal_toolbar_folder');
+        final isBar = (m.group(1) ?? '').toLowerCase().contains(
+          'personal_toolbar_folder',
+        );
         final name = plain(m.group(2) ?? '');
         pendingSet = true;
         pending = isBar || name.isEmpty
@@ -241,17 +248,20 @@ class BackupFormat {
         }
         final added = int.tryParse(attr(attrs, 'add_date') ?? '');
         final title = plain(m.group(4) ?? '');
-        links.add(BackupLink(
-          url: href,
-          title: title.isEmpty || title == href ? null : title,
-          collectionId: _top(stack),
-          createdAt: added == null
-              ? null
-              : DateTime.fromMillisecondsSinceEpoch(
-                  // Some browsers write microseconds.
-                  added > 100000000000 ? added ~/ 1000 : added * 1000,
-                  isUtc: true),
-        ));
+        links.add(
+          BackupLink(
+            url: href,
+            title: title.isEmpty || title == href ? null : title,
+            collectionId: _top(stack),
+            createdAt: added == null
+                ? null
+                : DateTime.fromMillisecondsSinceEpoch(
+                    // Some browsers write microseconds.
+                    added > 100000000000 ? added ~/ 1000 : added * 1000,
+                    isUtc: true,
+                  ),
+          ),
+        );
       }
     }
     if (links.isEmpty) throw const FormatException('No links');

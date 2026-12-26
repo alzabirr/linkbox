@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -350,13 +350,13 @@ class _EmptyState extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = context.tokens;
     Widget card(double angle, Color c) => Transform.rotate(
-          angle: angle * 3.14159 / 180,
-          child: Container(
-            width: 92,
-            height: 120,
-            decoration: boldBox(fill: c, outline: t.outline, radius: 16),
-          ),
-        );
+      angle: angle * 3.14159 / 180,
+      child: Container(
+        width: 92,
+        height: 120,
+        decoration: boldBox(fill: c, outline: t.outline, radius: 16),
+      ),
+    );
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       child: Column(
@@ -368,7 +368,11 @@ class _EmptyState extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned(left: 6, top: 40, child: card(-14, AppColors.sky)),
-                  Positioned(right: 6, top: 30, child: card(12, AppColors.pink)),
+                  Positioned(
+                    right: 6,
+                    top: 30,
+                    child: card(12, AppColors.pink),
+                  ),
                   Positioned(
                     left: 32,
                     top: 196,
@@ -378,12 +382,16 @@ class _EmptyState extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: t.sandDeep,
                         borderRadius: const BorderRadius.all(
-                            Radius.elliptical(118, 7)),
+                          Radius.elliptical(118, 7),
+                        ),
                       ),
                     ),
                   ),
                   const Positioned(
-                      left: 55, top: 2, child: BlinkingMascot(size: 190)),
+                    left: 55,
+                    top: 2,
+                    child: BlinkingMascot(size: 190),
+                  ),
                 ],
               ),
             ),
@@ -394,8 +402,12 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               l.emptyTitle,
               textAlign: TextAlign.center,
-              style: AppText.display(40,
-                  height: 1.02, letterSpacing: -1, color: t.text),
+              style: AppText.display(
+                40,
+                height: 1.02,
+                letterSpacing: -1,
+                color: t.text,
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -432,9 +444,11 @@ class _EmptyState extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Text(l.emptyFootnote,
-              textAlign: TextAlign.center,
-              style: AppText.body(13, weight: FontWeight.w600, color: t.muted)),
+          Text(
+            l.emptyFootnote,
+            textAlign: TextAlign.center,
+            style: AppText.body(13, weight: FontWeight.w600, color: t.muted),
+          ),
         ],
       ),
     );

@@ -51,48 +51,63 @@ class CollectionRepository {
       ..addColumns([l.collectionId, count, newest])
       ..where(l.deletedAt.isNull() & l.collectionId.isNotNull())
       ..groupBy([l.collectionId]);
-    return q.watch().map((rows) => {
-          for (final r in rows)
-            r.read(l.collectionId)!:
-                CollectionStats(r.read(count) ?? 0, r.read(newest)),
-        });
+    return q.watch().map(
+      (rows) => {
+        for (final r in rows)
+          r.read(l.collectionId)!: CollectionStats(
+            r.read(count) ?? 0,
+            r.read(newest),
+          ),
+      },
+    );
   }
 
-  Future<int> create(String name,
-      {required String colorHex, String icon = 'star'}) async {
+  Future<int> create(
+    String name, {
+    required String colorHex,
+    String icon = 'star',
+  }) async {
     await _checkName(name);
-    return _db.into(_db.collections).insert(CollectionsCompanion.insert(
-          name: _clean(name),
-          color: colorHex,
-          icon: Value(icon),
-          createdAt: DateTime.now().toUtc(),
-        ));
+    return _db
+        .into(_db.collections)
+        .insert(
+          CollectionsCompanion.insert(
+            name: _clean(name),
+            color: colorHex,
+            icon: Value(icon),
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
   }
 
   /// Rename / change color & icon (20 in rename mode).
-  Future<void> update(int id,
-      {required String name,
-      required String colorHex,
-      required String icon}) async {
+  Future<void> update(
+    int id, {
+    required String name,
+    required String colorHex,
+    required String icon,
+  }) async {
     await _checkName(name, except: id);
     await (_db.update(_db.collections)..where((c) => c.id.equals(id))).write(
-        CollectionsCompanion(
-            name: Value(_clean(name)),
-            color: Value(colorHex),
-            icon: Value(icon)));
+      CollectionsCompanion(
+        name: Value(_clean(name)),
+        color: Value(colorHex),
+        icon: Value(icon),
+      ),
+    );
   }
 
   Future<void> setPinned(int id, bool pinned) =>
-      (_db.update(_db.collections)..where((c) => c.id.equals(id)))
-          .write(CollectionsCompanion(pinned: Value(pinned)));
+      (_db.update(_db.collections)..where((c) => c.id.equals(id))).write(
+        CollectionsCompanion(pinned: Value(pinned)),
+      );
 
   /// Links move to "No collection"; nothing else is lost.
   Future<void> delete(int id) => _db.transaction(() async {
-        await (_db.update(_db.links)..where((l) => l.collectionId.equals(id)))
-            .write(const LinksCompanion(collectionId: Value(null)));
-        await (_db.delete(_db.collections)..where((c) => c.id.equals(id)))
-            .go();
-      });
+    await (_db.update(_db.links)..where((l) => l.collectionId.equals(id)))
+        .write(const LinksCompanion(collectionId: Value(null)));
+    await (_db.delete(_db.collections)..where((c) => c.id.equals(id))).go();
+  });
 
   Future<void> _checkName(String name, {int? except}) async {
     final clean = _clean(name).toLowerCase();
@@ -108,13 +123,13 @@ class CollectionRepository {
   }
 
   static CollectionItem _toItem(Collection r) => CollectionItem(
-        id: r.id,
-        name: r.name,
-        color: _hex(r.color),
-        icon: r.icon,
-        pinned: r.pinned,
-        createdAt: r.createdAt,
-      );
+    id: r.id,
+    name: r.name,
+    color: _hex(r.color),
+    icon: r.icon,
+    pinned: r.pinned,
+    createdAt: r.createdAt,
+  );
 
   static Color _hex(String hex) =>
       Color(int.parse(hex.replaceFirst('#', ''), radix: 16) | 0xFF000000);

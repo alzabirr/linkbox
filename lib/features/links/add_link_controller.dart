@@ -10,7 +10,15 @@ import '../../core/utils/url_normalizer.dart';
 
 part 'add_link_controller.g.dart';
 
-enum AddLinkStatus { empty, invalid, duplicate, loading, found, failed, offline }
+enum AddLinkStatus {
+  empty,
+  invalid,
+  duplicate,
+  loading,
+  found,
+  failed,
+  offline,
+}
 
 @immutable
 class AddLinkState {
@@ -50,15 +58,13 @@ class AddLinkState {
     int? collectionId,
     bool clearCollection = false,
     bool? saving,
-  }) =>
-      AddLinkState(
-        url: url ?? this.url,
-        status: status ?? this.status,
-        meta: clearMeta ? null : (meta ?? this.meta),
-        collectionId:
-            clearCollection ? null : (collectionId ?? this.collectionId),
-        saving: saving ?? this.saving,
-      );
+  }) => AddLinkState(
+    url: url ?? this.url,
+    status: status ?? this.status,
+    meta: clearMeta ? null : (meta ?? this.meta),
+    collectionId: clearCollection ? null : (collectionId ?? this.collectionId),
+    saving: saving ?? this.saving,
+  );
 }
 
 /// State of the Add link sheet (06): validation, live preview, collection.
@@ -75,18 +81,35 @@ class AddLinkController extends _$AddLinkController {
 
   void setUrl(String input) {
     // Drop invisible control characters some keyboards insert.
-    final url = input.replaceAll(RegExp(r'[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]'), '').trim();
+    final url = input
+        .replaceAll(
+          RegExp(r'[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]'),
+          '',
+        )
+        .trim();
     _request++;
     _debounce.cancel();
     if (url.isEmpty) {
-      state = state.copyWith(url: '', status: AddLinkStatus.empty, clearMeta: true);
+      state = state.copyWith(
+        url: '',
+        status: AddLinkStatus.empty,
+        clearMeta: true,
+      );
       return;
     }
     if (!UrlUtils.isValid(url)) {
-      state = state.copyWith(url: url, status: AddLinkStatus.invalid, clearMeta: true);
+      state = state.copyWith(
+        url: url,
+        status: AddLinkStatus.invalid,
+        clearMeta: true,
+      );
       return;
     }
-    state = state.copyWith(url: url, status: AddLinkStatus.loading, clearMeta: true);
+    state = state.copyWith(
+      url: url,
+      status: AddLinkStatus.loading,
+      clearMeta: true,
+    );
     final request = _request;
     _debounce(() => _check(url, request));
   }
@@ -106,19 +129,23 @@ class AddLinkController extends _$AddLinkController {
     } on MetadataException catch (e) {
       if (request != _request) return;
       state = state.copyWith(
-          status: e.offline ? AddLinkStatus.offline : AddLinkStatus.failed);
+        status: e.offline ? AddLinkStatus.offline : AddLinkStatus.failed,
+      );
     }
   }
 
-  void selectCollection(int? id) => state =
-      id == null ? state.copyWith(clearCollection: true) : state.copyWith(collectionId: id);
+  void selectCollection(int? id) => state = id == null
+      ? state.copyWith(clearCollection: true)
+      : state.copyWith(collectionId: id);
 
   /// Saves the link. Returns false when it was already saved.
   Future<bool> save() async {
     if (!state.canSave) return false;
     state = state.copyWith(saving: true);
     try {
-      await ref.read(linkRepositoryProvider).add(
+      await ref
+          .read(linkRepositoryProvider)
+          .add(
             state.url,
             collectionId: state.collectionId,
             meta: state.status == AddLinkStatus.found ? state.meta : null,

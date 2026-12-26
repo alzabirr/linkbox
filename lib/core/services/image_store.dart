@@ -16,7 +16,9 @@ class ImageStore {
       imageQuality: 85,
     );
     if (picked == null) return null;
-    final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/images');
+    final dir = Directory(
+      '${(await getApplicationDocumentsDirectory()).path}/images',
+    );
     await dir.create(recursive: true);
     final ext = picked.path.contains('.') ? picked.path.split('.').last : 'jpg';
     final stamp = DateTime.now().millisecondsSinceEpoch;

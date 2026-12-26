@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -49,8 +49,11 @@ class SelectionTopBar extends ConsumerWidget {
                 onTap: notifier.clear,
                 semanticLabel: l.cancelSelection,
                 child: const Center(
-                  child: AppIcon(AppIcons.close,
-                      size: 20, color: AppColors.white),
+                  child: AppIcon(
+                    AppIcons.close,
+                    size: 20,
+                    color: AppColors.white,
+                  ),
                 ),
               ),
             ),
@@ -58,8 +61,10 @@ class SelectionTopBar extends ConsumerWidget {
             Expanded(
               child: Semantics(
                 liveRegion: true,
-                child: Text(l.selectedCount(selected.length),
-                    style: AppText.display(22, color: AppColors.white)),
+                child: Text(
+                  l.selectedCount(selected.length),
+                  style: AppText.display(22, color: AppColors.white),
+                ),
               ),
             ),
             BoldCard(
@@ -72,9 +77,14 @@ class SelectionTopBar extends ConsumerWidget {
               semanticLabel: l.selectAll,
               child: Center(
                 widthFactor: 1,
-                child: Text(l.selectAll,
-                    style: AppText.body(14,
-                        weight: FontWeight.w700, color: AppColors.white)),
+                child: Text(
+                  l.selectAll,
+                  style: AppText.body(
+                    14,
+                    weight: FontWeight.w700,
+                    color: AppColors.white,
+                  ),
+                ),
               ),
             ),
           ],
@@ -128,9 +138,14 @@ class SelectionToolbar extends ConsumerWidget {
               children: [
                 AppIcon(icon, size: 20, color: AppColors.ink),
                 const SizedBox(height: 2),
-                Text(label,
-                    style: AppText.body(13,
-                        weight: FontWeight.w700, color: AppColors.ink)),
+                Text(
+                  label,
+                  style: AppText.body(
+                    13,
+                    weight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
               ],
             ),
           ),

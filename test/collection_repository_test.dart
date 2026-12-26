@@ -17,11 +17,15 @@ void main() {
 
   test('names are unique, ignoring case', () async {
     await cols.create('Design', colorHex: '#FF9FC4');
-    expect(() => cols.create('  design ', colorHex: '#7CC4FF'),
-        throwsA(isA<DuplicateCollectionException>()));
+    expect(
+      () => cols.create('  design ', colorHex: '#7CC4FF'),
+      throwsA(isA<DuplicateCollectionException>()),
+    );
     final dev = await cols.create('Dev', colorHex: '#7CC4FF');
-    expect(() => cols.update(dev, name: 'DESIGN', colorHex: '#7CC4FF', icon: 'code'),
-        throwsA(isA<DuplicateCollectionException>()));
+    expect(
+      () => cols.update(dev, name: 'DESIGN', colorHex: '#7CC4FF', icon: 'code'),
+      throwsA(isA<DuplicateCollectionException>()),
+    );
     // Renaming to its own name in another case is fine.
     await cols.update(dev, name: 'DEV', colorHex: '#7CC4FF', icon: 'code');
     final all = await cols.watchAll().first;

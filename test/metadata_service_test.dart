@@ -18,8 +18,9 @@ void main() {
     final client = MockClient((req) async {
       expect(req.url.path, '/oembed');
       return http.Response(
-          '{"title":"Biryani","author_name":"Chef","thumbnail_url":"https://i.ytimg.com/x.jpg"}',
-          200);
+        '{"title":"Biryani","author_name":"Chef","thumbnail_url":"https://i.ytimg.com/x.jpg"}',
+        200,
+      );
     });
     final m = await MetadataService(client).fetch('https://youtu.be/abc');
     expect(m.title, 'Biryani');
@@ -30,24 +31,39 @@ void main() {
   test('no connection → "offline", other errors → failed', () async {
     final offline = MockClient((_) async => throw const SocketException('x'));
     expect(
-        () => MetadataService(offline).fetch('https://example.com'),
-        throwsA(isA<MetadataException>()
-            .having((e) => e.offline, 'offline', isTrue)));
+      () => MetadataService(offline).fetch('https://example.com'),
+      throwsA(
+        isA<MetadataException>().having((e) => e.offline, 'offline', isTrue),
+      ),
+    );
     final broken = MockClient((_) async => http.Response('', 404));
     expect(
-        () => MetadataService(broken).fetch('https://example.com'),
-        throwsA(isA<MetadataException>()
-            .having((e) => e.offline, 'offline', isFalse)));
-    final notHtml = MockClient((_) async => http.Response('%PDF', 200,
-        headers: {'content-type': 'application/pdf'}));
-    expect(() => MetadataService(notHtml).fetch('https://example.com/a.pdf'),
-        throwsA(isA<MetadataException>()));
+      () => MetadataService(broken).fetch('https://example.com'),
+      throwsA(
+        isA<MetadataException>().having((e) => e.offline, 'offline', isFalse),
+      ),
+    );
+    final notHtml = MockClient(
+      (_) async => http.Response(
+        '%PDF',
+        200,
+        headers: {'content-type': 'application/pdf'},
+      ),
+    );
+    expect(
+      () => MetadataService(notHtml).fetch('https://example.com/a.pdf'),
+      throwsA(isA<MetadataException>()),
+    );
   });
 
   test('Facebook error page: a title from the link, not "failed"', () async {
-    final fb = MockClient((_) async => http.Response(
-        '<title>Error Facebook</title>', 400,
-        headers: {'content-type': 'text/html'}));
+    final fb = MockClient(
+      (_) async => http.Response(
+        '<title>Error Facebook</title>',
+        400,
+        headers: {'content-type': 'text/html'},
+      ),
+    );
     final m = await MetadataService(fb)
         .fetch('https://www.facebook.com/share/v/1HtoHsKBLQ/');
     expect(m.title, 'Facebook video');
@@ -55,10 +71,13 @@ void main() {
     expect(m.imageUrl, isNull);
     final offline = MockClient((_) async => throw const SocketException('x'));
     expect(
-        () => MetadataService(offline)
-            .fetch('https://www.facebook.com/share/v/1HtoHsKBLQ/'),
-        throwsA(isA<MetadataException>()
-            .having((e) => e.offline, 'offline', isTrue)));
+      () =>
+          MetadataService(offline)
+              .fetch('https://www.facebook.com/share/v/1HtoHsKBLQ/'),
+      throwsA(
+        isA<MetadataException>().having((e) => e.offline, 'offline', isTrue),
+      ),
+    );
   });
 
   test('Facebook: tries preview-app names until one gives a picture', () async {
@@ -66,14 +85,18 @@ void main() {
     final fb = MockClient((req) async {
       agents.add(req.headers['User-Agent']!);
       if (agents.length < 2) {
-        return http.Response('<title>Log in to Facebook</title>', 200,
-            headers: {'content-type': 'text/html'});
+        return http.Response(
+          '<title>Log in to Facebook</title>',
+          200,
+          headers: {'content-type': 'text/html'},
+        );
       }
       return http.Response(
-          '<meta property="og:title" content="Biryani at home">'
-          '<meta property="og:image" content="https://scontent.xx.fbcdn.net/a.jpg?x=1&amp;y=2">',
-          200,
-          headers: {'content-type': 'text/html; charset="utf-8"'});
+        '<meta property="og:title" content="Biryani at home">'
+        '<meta property="og:image" content="https://scontent.xx.fbcdn.net/a.jpg?x=1&amp;y=2">',
+        200,
+        headers: {'content-type': 'text/html; charset="utf-8"'},
+      );
     });
     final m = await MetadataService(fb)
         .fetch('https://www.facebook.com/share/v/1HtoHsKBLQ/');
@@ -99,17 +122,22 @@ void main() {
   test('a page that never answers fails after the timeout', () async {
     final slow = MockClient((_) => Completer<http.Response>().future);
     await expectLater(
-        MetadataService(slow).fetch('https://example.com')
-            .timeout(MetadataService.timeout + const Duration(seconds: 2)),
-        throwsA(isA<MetadataException>()));
+      MetadataService(slow)
+          .fetch('https://example.com')
+          .timeout(MetadataService.timeout + const Duration(seconds: 2)),
+      throwsA(isA<MetadataException>()),
+    );
   }, timeout: const Timeout(Duration(seconds: 20)));
 
   test('offline save stays "pending" and is fetched later', () async {
     var online = false;
     final client = MockClient((req) async {
       if (!online) throw const SocketException('offline');
-      return http.Response('<title>Back online</title>', 200,
-          headers: {'content-type': 'text/html'});
+      return http.Response(
+        '<title>Back online</title>',
+        200,
+        headers: {'content-type': 'text/html'},
+      );
     });
     final c = ProviderContainer(overrides: await testOverrides(client: client));
     addTearDown(c.dispose);
@@ -146,8 +174,11 @@ void main() {
   });
 
   test('2,000 links: search answers in under 300 ms', () async {
-    final c = ProviderContainer(overrides: await testOverrides(
-        client: MockClient((_) async => http.Response('', 500))));
+    final c = ProviderContainer(
+      overrides: await testOverrides(
+        client: MockClient((_) async => http.Response('', 500)),
+      ),
+    );
     addTearDown(c.dispose);
     final data = c.read(dataRepositoryProvider);
     await data.import(await _bigBackup(2000));
@@ -158,16 +189,16 @@ void main() {
     expect(hits, isNotEmpty);
     expect(sw.elapsedMilliseconds, lessThan(300));
   });
-
 }
 
 Future<BackupData> _bigBackup(int n) async => BackupData(
-      collections: const [],
-      links: [
-        for (var i = 0; i < n; i++)
-          BackupLink(
-              url: 'https://example.com/$i',
-              title: 'Recipe $i',
-              description: 'Saved recipe number $i'),
-      ],
-    );
+  collections: const [],
+  links: [
+    for (var i = 0; i < n; i++)
+      BackupLink(
+        url: 'https://example.com/$i',
+        title: 'Recipe $i',
+        description: 'Saved recipe number $i',
+      ),
+  ],
+);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linkbox/app/app.dart';
@@ -15,11 +15,13 @@ void main() {
     addTearDown(tester.view.reset);
     // Fresh install: the intro has not been seen.
     final c = ProviderContainer(
-        overrides: await testOverrides(onboardingDone: false));
+      overrides: await testOverrides(onboardingDone: false),
+    );
     final prefs = c.read(sharedPrefsProvider);
     addTearDown(c.dispose);
     await tester.pumpWidget(
-        UncontrolledProviderScope(container: c, child: const LinkboxApp()));
+      UncontrolledProviderScope(container: c, child: const LinkboxApp()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Every link in one happy place'), findsOneWidget);
@@ -39,13 +41,17 @@ void main() {
     await tester.tap(find.text('Add first link'));
     await tester.pumpAndSettle();
     await tester.enterText(
-        find.byType(TextField).last, 'https://example.com/first');
+      find.byType(TextField).last,
+      'https://example.com/first',
+    );
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 700)));
+      () => Future<void>.delayed(const Duration(milliseconds: 700)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save link'));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(LinkCard), findsOneWidget);
   });

@@ -27,24 +27,32 @@ const _v1 = [
 
 void main() {
   test('v1 → v2 keeps links and allows a saved copy', () async {
-    final db = AppDatabase(DatabaseConnection(
-      NativeDatabase.memory(setup: (raw) {
-        for (final sql in _v1) {
-          raw.execute(sql);
-        }
-      }),
-      closeStreamsSynchronously: true,
-    ));
+    final db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(
+          setup: (raw) {
+            for (final sql in _v1) {
+              raw.execute(sql);
+            }
+          },
+        ),
+        closeStreamsSynchronously: true,
+      ),
+    );
     final before = await db.select(db.links).get();
     expect(before.single.url, 'https://a.com');
 
-    await db.into(db.links).insert(LinksCompanion.insert(
-          url: 'https://a.com',
-          normalizedUrl: 'https://a.com',
-          domain: 'a.com',
-          createdAt: DateTime.now().toUtc(),
-          updatedAt: DateTime.now().toUtc(),
-        ));
+    await db
+        .into(db.links)
+        .insert(
+          LinksCompanion.insert(
+            url: 'https://a.com',
+            normalizedUrl: 'https://a.com',
+            domain: 'a.com',
+            createdAt: DateTime.now().toUtc(),
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
     expect(await db.select(db.links).get(), hasLength(2));
     await db.close();
   });

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -48,8 +48,11 @@ class _ShareOverlayPageState extends ConsumerState<ShareOverlayPage> {
 
   Future<void> _changeCollection(LinkItem link) async {
     _timer?.cancel();
-    final moved = await showMoveSheet(context,
-        linkIds: [link.id], currentCollectionId: link.collectionId);
+    final moved = await showMoveSheet(
+      context,
+      linkIds: [link.id],
+      currentCollectionId: link.collectionId,
+    );
     if (moved) await ref.read(shareControllerProvider.notifier).refresh();
     _startTimer();
   }
@@ -66,16 +69,15 @@ class _ShareOverlayPageState extends ConsumerState<ShareOverlayPage> {
       ShareLoading() => null,
       ShareNoLink() => _MessageCard(onDone: _close),
       ShareSaved(:final link) => _SavedCard(
-          link: link,
-          onDone: _close,
-          onChangeCollection: () => _changeCollection(link),
-        ),
+        link: link,
+        onDone: _close,
+        onChangeCollection: () => _changeCollection(link),
+      ),
       ShareDuplicate(:final existing) => _DuplicateCard(
-          link: existing,
-          onSaveCopy: ref.read(shareControllerProvider.notifier).saveCopy,
-          onOpen: () =>
-              ref.read(shareChannelProvider).openInApp(existing.id),
-        ),
+        link: existing,
+        onSaveCopy: ref.read(shareControllerProvider.notifier).saveCopy,
+        onOpen: () => ref.read(shareChannelProvider).openInApp(existing.id),
+      ),
     };
 
     return PopScope(
@@ -91,8 +93,9 @@ class _ShareOverlayPageState extends ConsumerState<ShareOverlayPage> {
               child: GestureDetector(
                 onTap: _close,
                 child: ColoredBox(
-                  color: AppColors.black
-                      .withValues(alpha: state is ShareDuplicate ? 0.35 : 0.3),
+                  color: AppColors.black.withValues(
+                    alpha: state is ShareDuplicate ? 0.35 : 0.3,
+                  ),
                 ),
               ),
             ),
@@ -138,7 +141,9 @@ class _SlideUp extends StatelessWidget {
       builder: (context, v, child) => reduce
           ? Opacity(opacity: v.clamp(0, 1), child: child)
           : FractionalTranslation(
-              translation: Offset(0, (1 - v) * 1.2), child: child),
+              translation: Offset(0, (1 - v) * 1.2),
+              child: child,
+            ),
     );
   }
 }
@@ -204,15 +209,21 @@ class _SavedCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l.savedTitle,
-                          style:
-                              AppText.display(30, height: 1, color: t.text)),
+                      Text(
+                        l.savedTitle,
+                        style: AppText.display(30, height: 1, color: t.text),
+                      ),
                       const SizedBox(height: 4),
-                      Text(link.displayTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.body(14,
-                              weight: FontWeight.w600, color: t.text)),
+                      Text(
+                        link.displayTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          14,
+                          weight: FontWeight.w600,
+                          color: t.text,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         name == null
@@ -220,8 +231,11 @@ class _SavedCard extends ConsumerWidget {
                             : l.savedMeta(link.domain, name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.body(12,
-                            weight: FontWeight.w600, color: t.muted),
+                        style: AppText.body(
+                          12,
+                          weight: FontWeight.w600,
+                          color: t.muted,
+                        ),
                       ),
                     ],
                   ),
@@ -255,10 +269,11 @@ class _SavedCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Text(l.closesSoon,
-                textAlign: TextAlign.center,
-                style: AppText.body(12,
-                    weight: FontWeight.w600, color: t.muted)),
+            Text(
+              l.closesSoon,
+              textAlign: TextAlign.center,
+              style: AppText.body(12, weight: FontWeight.w600, color: t.muted),
+            ),
           ],
         ),
       ),
@@ -283,8 +298,10 @@ class _DuplicateCard extends ConsumerWidget {
     final t = context.tokens;
     final cols = ref.watch(collectionsProvider).value ?? const [];
     final name = _collectionName(cols, link.collectionId);
-    final date = DateFormat('d MMM', Localizations.localeOf(context).toString())
-        .format(link.createdAt.toLocal());
+    final date = DateFormat(
+      'd MMM',
+      Localizations.localeOf(context).toString(),
+    ).format(link.createdAt.toLocal());
     final body = AppText.body(14, color: t.text);
 
     // "Saved on 12 Oct in **Design**".
@@ -292,13 +309,17 @@ class _DuplicateCard extends ConsumerWidget {
     final at = name == null ? -1 : line.lastIndexOf(name);
     final info = at < 0
         ? TextSpan(text: line, style: body)
-        : TextSpan(style: body, children: [
-            TextSpan(text: line.substring(0, at)),
-            TextSpan(
+        : TextSpan(
+            style: body,
+            children: [
+              TextSpan(text: line.substring(0, at)),
+              TextSpan(
                 text: name,
-                style: AppText.weight(body, FontWeight.w800)),
-            TextSpan(text: line.substring(at + name!.length)),
-          ]);
+                style: AppText.weight(body, FontWeight.w800),
+              ),
+              TextSpan(text: line.substring(at + name!.length)),
+            ],
+          );
 
     return _OverlayCard(
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
@@ -314,9 +335,10 @@ class _DuplicateCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.duplicateTitle,
-                        style: AppText.display(24,
-                            height: 1.05, color: t.text)),
+                    Text(
+                      l.duplicateTitle,
+                      style: AppText.display(24, height: 1.05, color: t.text),
+                    ),
                     const SizedBox(height: 4),
                     Text.rich(info),
                   ],
@@ -393,15 +415,25 @@ class _MiniLinkRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(link.displayTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body(15,
-                        weight: FontWeight.w700, color: AppColors.ink)),
+                Text(
+                  link.displayTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body(
+                    15,
+                    weight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(link.domain,
-                    style: AppText.body(12,
-                        weight: FontWeight.w600, color: AppColors.ink)),
+                Text(
+                  link.domain,
+                  style: AppText.body(
+                    12,
+                    weight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
               ],
             ),
           ),
@@ -432,9 +464,15 @@ class _MessageCard extends StatelessWidget {
               const Mascot(MascotMood.confused, size: 70),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(l.noLinkShared,
-                    style: AppText.body(15,
-                        weight: FontWeight.w600, height: 1.4, color: t.text)),
+                child: Text(
+                  l.noLinkShared,
+                  style: AppText.body(
+                    15,
+                    weight: FontWeight.w600,
+                    height: 1.4,
+                    color: t.text,
+                  ),
+                ),
               ),
             ],
           ),
@@ -471,11 +509,31 @@ class _Confetti extends StatelessWidget {
         height: 110,
         child: Stack(
           children: [
-            Positioned(left: 48, top: 30, child: piece(14, 24, AppColors.pink, 4, -30)),
-            Positioned(left: 98, top: 0, child: piece(16, 16, AppColors.sky, 8, 0)),
-            Positioned(right: 56, top: 10, child: piece(14, 24, AppColors.mint, 4, 24)),
-            Positioned(right: 116, top: 50, child: piece(16, 16, AppColors.sun, 3, 45)),
-            Positioned(left: 18, top: 80, child: piece(12, 12, AppColors.grape, 6, 0)),
+            Positioned(
+              left: 48,
+              top: 30,
+              child: piece(14, 24, AppColors.pink, 4, -30),
+            ),
+            Positioned(
+              left: 98,
+              top: 0,
+              child: piece(16, 16, AppColors.sky, 8, 0),
+            ),
+            Positioned(
+              right: 56,
+              top: 10,
+              child: piece(14, 24, AppColors.mint, 4, 24),
+            ),
+            Positioned(
+              right: 116,
+              top: 50,
+              child: piece(16, 16, AppColors.sun, 3, 45),
+            ),
+            Positioned(
+              left: 18,
+              top: 80,
+              child: piece(12, 12, AppColors.grape, 6, 0),
+            ),
           ],
         ),
       ),

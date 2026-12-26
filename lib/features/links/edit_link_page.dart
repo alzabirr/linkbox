@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,8 +72,9 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
       });
     } on MetadataException {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AppLocalizations.of(context).fetchFailed)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).fetchFailed)),
+      );
     } finally {
       if (mounted) setState(() => _fetching = false);
     }
@@ -81,7 +82,9 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
 
   Future<void> _save() async {
     setState(() => _saving = true);
-    await ref.read(linkRepositoryProvider).updateDetails(
+    await ref
+        .read(linkRepositoryProvider)
+        .updateDetails(
           widget.linkId,
           title: _title.text,
           description: _summary.text,
@@ -107,29 +110,28 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
         collectionColor = c.color;
       }
     }
-    final onCollection =
-        collectionColor == t.surface ? t.text : AppColors.ink;
+    final onCollection = collectionColor == t.surface ? t.text : AppColors.ink;
 
     Widget label(String text, [Widget? trailing]) => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(text,
-                    style: AppText.body(14,
-                        weight: FontWeight.w700, color: t.text)),
-              ),
-              ?trailing,
-            ],
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              style: AppText.body(14, weight: FontWeight.w700, color: t.text),
+            ),
           ),
-        );
+          ?trailing,
+        ],
+      ),
+    );
 
     InputDecoration field(double vertical) => InputDecoration(
-          isCollapsed: true,
-          border: InputBorder.none,
-          contentPadding:
-              EdgeInsets.symmetric(horizontal: 14, vertical: vertical),
-        );
+      isCollapsed: true,
+      border: InputBorder.none,
+      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: vertical),
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -149,8 +151,10 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: Text(l.editTitle,
-                          style: AppText.display(26, color: t.text)),
+                      child: Text(
+                        l.editTitle,
+                        style: AppText.display(26, color: t.text),
+                      ),
                     ),
                   ),
                   BoldButton(
@@ -180,8 +184,7 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
                         LinkPicture(
                           imageUrl: _imageUrl,
                           filePath: _imageFile,
-                          fallback:
-                              SceneArt(seed: link.url, showBadge: false),
+                          fallback: SceneArt(seed: link.url, showBadge: false),
                         ),
                         Positioned(
                           left: 10,
@@ -214,10 +217,13 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
                     builder: (context, value, _) => label(
                       l.titleLabel,
                       Text(
-                          l.charCount(
-                              value.text.length, MetadataParser.maxTitle),
-                          style: AppText.body(12,
-                              weight: FontWeight.w600, color: t.muted)),
+                        l.charCount(value.text.length, MetadataParser.maxTitle),
+                        style: AppText.body(
+                          12,
+                          weight: FontWeight.w600,
+                          color: t.muted,
+                        ),
+                      ),
                     ),
                   ),
                   Container(
@@ -234,11 +240,15 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
                       maxLines: null,
                       inputFormatters: [
                         LengthLimitingTextInputFormatter(
-                            MetadataParser.maxTitle),
+                          MetadataParser.maxTitle,
+                        ),
                       ],
                       cursorColor: t.text,
-                      style: AppText.body(15,
-                          weight: FontWeight.w600, color: t.text),
+                      style: AppText.body(
+                        15,
+                        weight: FontWeight.w600,
+                        color: t.text,
+                      ),
                       decoration: field(15),
                     ),
                   ),
@@ -266,14 +276,18 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
                     constraints: const BoxConstraints(minHeight: 50),
                     alignment: Alignment.centerLeft,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     decoration: boldBox(
                       fill: t.sand,
                       outline: t.outline,
                       radius: AppShape.rControlSm,
                     ),
-                    child: SelectableText(link.url,
-                        style: AppText.body(14, color: t.text)),
+                    child: SelectableText(
+                      link.url,
+                      style: AppText.body(14, color: t.text),
+                    ),
                   ),
                   const SizedBox(height: 18),
                   label(l.collectionLabel),
@@ -283,22 +297,30 @@ class _EditLinkPageState extends ConsumerState<EditLinkPage> {
                     radius: AppShape.rControlSm,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     semanticLabel: '${l.collectionLabel}: $collection',
-                    onTap: () => showMoveSheet(context,
-                        linkIds: [link.id],
-                        currentCollectionId: link.collectionId),
+                    onTap: () => showMoveSheet(
+                      context,
+                      linkIds: [link.id],
+                      currentCollectionId: link.collectionId,
+                    ),
                     child: Row(
                       children: [
-                        AppIcon(AppIcons.folder,
-                            size: 20, color: onCollection),
+                        AppIcon(AppIcons.folder, size: 20, color: onCollection),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(collection,
-                              style: AppText.body(15,
-                                  weight: FontWeight.w700,
-                                  color: onCollection)),
+                          child: Text(
+                            collection,
+                            style: AppText.body(
+                              15,
+                              weight: FontWeight.w700,
+                              color: onCollection,
+                            ),
+                          ),
                         ),
-                        AppIcon(AppIcons.chevronRight,
-                            size: 20, color: onCollection),
+                        AppIcon(
+                          AppIcons.chevronRight,
+                          size: 20,
+                          color: onCollection,
+                        ),
                       ],
                     ),
                   ),
@@ -346,13 +368,20 @@ class _SmallButton extends StatelessWidget {
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2.4, color: AppColors.ink),
+                    strokeWidth: 2.4,
+                    color: AppColors.ink,
+                  ),
                 )
               : AppIcon(icon, size: 16, color: AppColors.ink),
           const SizedBox(width: 6),
-          Text(label,
-              style: AppText.body(13,
-                  weight: FontWeight.w700, color: AppColors.ink)),
+          Text(
+            label,
+            style: AppText.body(
+              13,
+              weight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
         ],
       ),
     );

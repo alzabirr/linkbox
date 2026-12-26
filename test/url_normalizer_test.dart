@@ -14,10 +14,13 @@ void main() {
     });
     test('removes tracking params, keeps others sorted', () {
       expect(
-          n('https://example.com/a?utm_source=x&b=2&fbclid=1&a=1&gclid=3&ref=hn'),
-          'https://example.com/a?a=1&b=2');
-      expect(n('https://instagram.com/p/1?igshid=abc'),
-          'https://instagram.com/p/1');
+        n('https://example.com/a?utm_source=x&b=2&fbclid=1&a=1&gclid=3&ref=hn'),
+        'https://example.com/a?a=1&b=2',
+      );
+      expect(
+        n('https://instagram.com/p/1?igshid=abc'),
+        'https://instagram.com/p/1',
+      );
     });
     test('youtu.be, m.youtube.com and shorts become youtube.com/watch?v=', () {
       const want = 'https://youtube.com/watch?v=abc123';
@@ -27,8 +30,10 @@ void main() {
       expect(n('https://youtube.com/shorts/abc123'), want);
     });
     test('same page from different shares matches', () {
-      expect(n('https://example.com/post?utm_medium=social'),
-          n('https://www.example.com/post/'));
+      expect(
+        n('https://example.com/post?utm_medium=social'),
+        n('https://www.example.com/post/'),
+      );
     });
   });
 
@@ -44,8 +49,10 @@ void main() {
   });
 
   test('extractFirst finds the link inside shared text', () {
-    expect(UrlUtils.extractFirst('Watch this! https://youtu.be/x1. So good'),
-        'https://youtu.be/x1');
+    expect(
+      UrlUtils.extractFirst('Watch this! https://youtu.be/x1. So good'),
+      'https://youtu.be/x1',
+    );
     expect(UrlUtils.extractFirst('no link here'), isNull);
   });
 

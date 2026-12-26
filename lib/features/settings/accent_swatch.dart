@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 
@@ -35,7 +35,9 @@ class AccentSwatch extends StatelessWidget {
             color: color,
             shape: BoxShape.circle,
             border: Border.all(
-                color: t.outline, width: selected ? 3 : AppShape.stroke),
+              color: t.outline,
+              width: selected ? 3 : AppShape.stroke,
+            ),
             boxShadow: selected
                 ? [
                     BoxShadow(color: t.outline, spreadRadius: 5.5),

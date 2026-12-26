@@ -44,13 +44,16 @@ class MetadataParser {
       return null;
     }
 
-    final title = meta('og:title') ??
+    final title =
+        meta('og:title') ??
         meta('twitter:title') ??
         _clean(doc.querySelector('title')?.text);
-    final description = meta('og:description') ??
+    final description =
+        meta('og:description') ??
         meta('twitter:description') ??
         meta('description');
-    final image = meta('og:image') ??
+    final image =
+        meta('og:image') ??
         meta('og:image:url') ??
         meta('og:image:secure_url') ??
         meta('twitter:image') ??
@@ -91,8 +94,10 @@ class MetadataParser {
       if (!rel.contains('apple-touch-icon')) continue;
       final href = _clean(el.attributes['href']);
       if (href == null) continue;
-      final size = int.tryParse(
-              (el.attributes['sizes'] ?? '').toLowerCase().split('x').first) ??
+      final size =
+          int.tryParse(
+            (el.attributes['sizes'] ?? '').toLowerCase().split('x').first,
+          ) ??
           0;
       if (size > bestSize) {
         best = href;
@@ -103,7 +108,9 @@ class MetadataParser {
   }
 
   static String? _absolute(String url, Uri base) {
-    final resolved = base.resolve(url.startsWith('//') ? '${base.scheme}:$url' : url);
+    final resolved = base.resolve(
+      url.startsWith('//') ? '${base.scheme}:$url' : url,
+    );
     return resolved.hasScheme && resolved.scheme.startsWith('http')
         ? resolved.toString()
         : null;

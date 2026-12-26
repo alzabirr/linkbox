@@ -14,8 +14,8 @@ class LastBackup extends _$LastBackup {
   static const _key = 'last_backup_at';
 
   @override
-  DateTime? build() => DateTime.tryParse(
-      ref.watch(sharedPrefsProvider).getString(_key) ?? '');
+  DateTime? build() =>
+      DateTime.tryParse(ref.watch(sharedPrefsProvider).getString(_key) ?? '');
 
   void set(DateTime at) {
     state = at;
@@ -25,11 +25,7 @@ class LastBackup extends _$LastBackup {
 
 /// A backup file with what's inside, for the Restore page (28).
 class BackupChoice {
-  const BackupChoice({
-    required this.label,
-    required this.data,
-    this.size,
-  });
+  const BackupChoice({required this.label, required this.data, this.size});
 
   final String label;
   final BackupData data;
@@ -54,19 +50,23 @@ class DataActions {
   /// Throws [FileStoreException].
   Future<String> backupNow() async {
     final json = BackupFormat.toJson(await _data.exportAll());
-    final name =
-        await _files.saveToDownloads('linkly-backup-${_stamp()}.json', json);
+    final name = await _files.saveToDownloads(
+      'linkly-backup-${_stamp()}.json',
+      json,
+    );
     ref.read(lastBackupProvider.notifier).set(DateTime.now());
     return name;
   }
 
   Future<String> exportHtml() async => _files.saveToDownloads(
-      'linkly-export-${_stamp()}.html',
-      BackupFormat.toBookmarkHtml(await _data.exportAll()));
+    'linkly-export-${_stamp()}.html',
+    BackupFormat.toBookmarkHtml(await _data.exportAll()),
+  );
 
   Future<String> exportJson() async => _files.saveToDownloads(
-      'linkly-export-${_stamp()}.json',
-      BackupFormat.toJson(await _data.exportAll()));
+    'linkly-export-${_stamp()}.json',
+    BackupFormat.toJson(await _data.exportAll()),
+  );
 
   /// Picks a browser export and adds its links. Null if cancelled.
   /// Throws [FormatException] or [FileStoreException].
@@ -81,11 +81,13 @@ class DataActions {
     final out = <BackupChoice>[];
     for (final f in await _files.listBackups()) {
       try {
-        out.add(BackupChoice(
-          label: DateFormat.yMMMd().add_jm().format(f.modified),
-          data: BackupFormat.fromJson(await _files.readUri(f.uri)),
-          size: f.size,
-        ));
+        out.add(
+          BackupChoice(
+            label: DateFormat.yMMMd().add_jm().format(f.modified),
+            data: BackupFormat.fromJson(await _files.readUri(f.uri)),
+            size: f.size,
+          ),
+        );
       } on Exception {
         // Not readable or not a backup: leave it out.
       }

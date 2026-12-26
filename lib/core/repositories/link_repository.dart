@@ -35,10 +35,12 @@ class LinkRepository {
     final words = query.trim().toLowerCase();
     if (words.isNotEmpty) {
       final like = '%${words.replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
-      q.where((l) =>
-          l.title.lower().like(like) |
-          l.url.lower().like(like) |
-          l.domain.like(like));
+      q.where(
+        (l) =>
+            l.title.lower().like(like) |
+            l.url.lower().like(like) |
+            l.domain.like(like),
+      );
     }
     // Links without a title sort by their address.
     final name = coalesce<String>([_db.links.title, _db.links.domain]).lower();
@@ -57,10 +59,11 @@ class LinkRepository {
   }
 
   /// One link, live (Quick look, Edit). Null once it is deleted.
-  Stream<LinkItem?> watchLink(int id) => (_db.select(_db.links)
-        ..where((l) => l.id.equals(id) & l.deletedAt.isNull()))
-      .watchSingleOrNull()
-      .map((r) => r == null ? null : _toItem(r));
+  Stream<LinkItem?> watchLink(int id) =>
+      (_db.select(_db.links)
+            ..where((l) => l.id.equals(id) & l.deletedAt.isNull()))
+          .watchSingleOrNull()
+          .map((r) => r == null ? null : _toItem(r));
 
   /// Saves the Edit link page (08).
   Future<void> updateDetails(
@@ -69,48 +72,53 @@ class LinkRepository {
     required String? description,
     required String? imageUrl,
     required String? customImagePath,
-  }) =>
-      (_db.update(_db.links)..where((l) => l.id.equals(id))).write(
-        LinksCompanion(
-          title: Value(_blankToNull(title)),
-          description: Value(_blankToNull(description)),
-          imageUrl: Value(imageUrl),
-          customImagePath: Value(customImagePath),
-          fetchStatus: Value(FetchStatus.ok.name),
-          updatedAt: Value(DateTime.now().toUtc()),
-        ),
-      );
+  }) => (_db.update(_db.links)..where((l) => l.id.equals(id))).write(
+    LinksCompanion(
+      title: Value(_blankToNull(title)),
+      description: Value(_blankToNull(description)),
+      imageUrl: Value(imageUrl),
+      customImagePath: Value(customImagePath),
+      fetchStatus: Value(FetchStatus.ok.name),
+      updatedAt: Value(DateTime.now().toUtc()),
+    ),
+  );
 
   /// Hides links at once; [purgeDeleted] removes them for good.
   Future<void> softDelete(List<int> ids) =>
       (_db.update(_db.links)..where((l) => l.id.isIn(ids))).write(
-          LinksCompanion(deletedAt: Value(DateTime.now().toUtc())));
+        LinksCompanion(deletedAt: Value(DateTime.now().toUtc())),
+      );
 
   /// "Undo" on the undo bar (29).
   Future<void> undoDelete(List<int> ids) =>
-      (_db.update(_db.links)..where((l) => l.id.isIn(ids)))
-          .write(const LinksCompanion(deletedAt: Value(null)));
+      (_db.update(_db.links)..where((l) => l.id.isIn(ids))).write(
+        const LinksCompanion(deletedAt: Value(null)),
+      );
 
   /// Deletes soft-deleted rows ([ids], or all of them on app start).
   Future<void> purgeDeleted([List<int>? ids]) =>
-      (_db.delete(_db.links)
-            ..where((l) => ids == null
+      (_db.delete(_db.links)..where(
+            (l) => ids == null
                 ? l.deletedAt.isNotNull()
-                : l.deletedAt.isNotNull() & l.id.isIn(ids)))
+                : l.deletedAt.isNotNull() & l.id.isIn(ids),
+          ))
           .go();
 
   Future<LinkItem?> findByUrl(String url) async {
-    final row = await (_db.select(_db.links)
-          ..where((l) =>
-              l.normalizedUrl.equals(UrlUtils.normalize(url)) &
-              l.deletedAt.isNull()))
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.links)..where(
+              (l) =>
+                  l.normalizedUrl.equals(UrlUtils.normalize(url)) &
+                  l.deletedAt.isNull(),
+            ))
+            .getSingleOrNull();
     return row == null ? null : _toItem(row);
   }
 
   Future<LinkItem?> findById(int id) async {
-    final row = await (_db.select(_db.links)..where((l) => l.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.links,
+    )..where((l) => l.id.equals(id))).getSingleOrNull();
     return row == null ? null : _toItem(row);
   }
 
@@ -132,21 +140,26 @@ class LinkRepository {
     }
 
     final now = DateTime.now().toUtc();
-    final id = await _db.into(_db.links).insert(LinksCompanion.insert(
-          url: clean,
-          normalizedUrl: UrlUtils.normalize(clean),
-          domain: UrlUtils.domainOf(clean),
-          title: Value(meta?.title ?? _cleanTitle(title, clean)),
-          description: Value(meta?.description),
-          imageUrl: Value(meta?.imageUrl),
-          siteName: Value(meta?.siteName),
-          kind: Value((meta?.kind ?? MetadataParser.kindFor(clean)).name),
-          collectionId: Value(collectionId),
-          fetchStatus: Value(
-              meta == null ? FetchStatus.pending.name : FetchStatus.ok.name),
-          createdAt: now,
-          updatedAt: now,
-        ));
+    final id = await _db
+        .into(_db.links)
+        .insert(
+          LinksCompanion.insert(
+            url: clean,
+            normalizedUrl: UrlUtils.normalize(clean),
+            domain: UrlUtils.domainOf(clean),
+            title: Value(meta?.title ?? _cleanTitle(title, clean)),
+            description: Value(meta?.description),
+            imageUrl: Value(meta?.imageUrl),
+            siteName: Value(meta?.siteName),
+            kind: Value((meta?.kind ?? MetadataParser.kindFor(clean)).name),
+            collectionId: Value(collectionId),
+            fetchStatus: Value(
+              meta == null ? FetchStatus.pending.name : FetchStatus.ok.name,
+            ),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
     if (meta == null) _queueFetch(id, clean);
     return id;
   }
@@ -154,9 +167,11 @@ class LinkRepository {
   /// Puts links into a collection (null = "No collection").
   Future<void> moveLinks(List<int> ids, int? collectionId) =>
       (_db.update(_db.links)..where((l) => l.id.isIn(ids))).write(
-          LinksCompanion(
-              collectionId: Value(collectionId),
-              updatedAt: Value(DateTime.now().toUtc())));
+        LinksCompanion(
+          collectionId: Value(collectionId),
+          updatedAt: Value(DateTime.now().toUtc()),
+        ),
+      );
 
   /// Number of links per collection id (null key = no collection).
   Stream<Map<int?, int>> watchCounts() {
@@ -165,16 +180,19 @@ class LinkRepository {
       ..addColumns([_db.links.collectionId, count])
       ..where(_db.links.deletedAt.isNull())
       ..groupBy([_db.links.collectionId]);
-    return q.watch().map((rows) => {
-          for (final r in rows)
-            r.read(_db.links.collectionId): r.read(count) ?? 0,
-        });
+    return q.watch().map(
+      (rows) => {
+        for (final r in rows)
+          r.read(_db.links.collectionId): r.read(count) ?? 0,
+      },
+    );
   }
 
   /// "Try again" on a failed card.
   Future<void> retry(int id) async {
-    final row = await (_db.select(_db.links)..where((l) => l.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.links,
+    )..where((l) => l.id.equals(id))).getSingleOrNull();
     if (row == null) return;
     await _setStatus(id, FetchStatus.pending);
     _queueFetch(id, row.url);
@@ -182,11 +200,13 @@ class LinkRepository {
 
   /// Fetch previews that never finished (e.g. saved while offline).
   Future<void> resumePending() async {
-    final rows = await (_db.select(_db.links)
-          ..where((l) =>
-              l.fetchStatus.equals(FetchStatus.pending.name) &
-              l.deletedAt.isNull()))
-        .get();
+    final rows =
+        await (_db.select(_db.links)..where(
+              (l) =>
+                  l.fetchStatus.equals(FetchStatus.pending.name) &
+                  l.deletedAt.isNull(),
+            ))
+            .get();
     for (final r in rows) {
       _queueFetch(r.id, r.url);
     }
@@ -212,7 +232,9 @@ class LinkRepository {
         final meta = await _metadata.fetch(url);
         await (_db.update(_db.links)..where((l) => l.id.equals(id))).write(
           LinksCompanion(
-            title: meta.title == null ? const Value.absent() : Value(meta.title),
+            title: meta.title == null
+                ? const Value.absent()
+                : Value(meta.title),
             description: Value(meta.description),
             imageUrl: Value(meta.imageUrl),
             siteName: Value(meta.siteName),
@@ -230,23 +252,25 @@ class LinkRepository {
 
   Future<void> _setStatus(int id, FetchStatus s) =>
       (_db.update(_db.links)..where((l) => l.id.equals(id))).write(
-          LinksCompanion(
-              fetchStatus: Value(s.name),
-              updatedAt: Value(DateTime.now().toUtc())));
+        LinksCompanion(
+          fetchStatus: Value(s.name),
+          updatedAt: Value(DateTime.now().toUtc()),
+        ),
+      );
 
   static LinkItem _toItem(Link r) => LinkItem(
-        id: r.id,
-        url: r.url,
-        domain: r.domain,
-        kind: LinkKind.values.asNameMap()[r.kind] ?? LinkKind.other,
-        fetchStatus:
-            FetchStatus.values.asNameMap()[r.fetchStatus] ?? FetchStatus.pending,
-        createdAt: r.createdAt,
-        title: r.title,
-        description: r.description,
-        imageUrl: r.imageUrl,
-        customImagePath: r.customImagePath,
-        siteName: r.siteName,
-        collectionId: r.collectionId,
-      );
+    id: r.id,
+    url: r.url,
+    domain: r.domain,
+    kind: LinkKind.values.asNameMap()[r.kind] ?? LinkKind.other,
+    fetchStatus:
+        FetchStatus.values.asNameMap()[r.fetchStatus] ?? FetchStatus.pending,
+    createdAt: r.createdAt,
+    title: r.title,
+    description: r.description,
+    imageUrl: r.imageUrl,
+    customImagePath: r.customImagePath,
+    siteName: r.siteName,
+    collectionId: r.collectionId,
+  );
 }

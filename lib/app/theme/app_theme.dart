@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 import 'typography.dart';
@@ -60,8 +60,9 @@ class AppTheme {
         showDragHandle: false,
         modalBarrierColor: AppColors.ink.withValues(alpha: 0.5),
         shape: RoundedRectangleBorder(
-          borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(AppShape.rSheet)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppShape.rSheet),
+          ),
           side: outline,
         ),
       ),
@@ -77,8 +78,11 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.ink,
-        contentTextStyle: AppText.body(15,
-            weight: FontWeight.w700, color: AppColors.white),
+        contentTextStyle: AppText.body(
+          15,
+          weight: FontWeight.w700,
+          color: AppColors.white,
+        ),
         elevation: 0,
         behavior: SnackBarBehavior.floating,
       ),
@@ -88,12 +92,17 @@ class AppTheme {
           color: AppColors.ink,
           borderRadius: BorderRadius.circular(AppShape.rTiny),
         ),
-        textStyle: AppText.body(13,
-            weight: FontWeight.w600, color: AppColors.white),
+        textStyle: AppText.body(
+          13,
+          weight: FontWeight.w600,
+          color: AppColors.white,
+        ),
       ),
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-      }),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 }

@@ -68,8 +68,10 @@ void main() {
       expect(BackupFormat.fromBookmarkHtml('$big</DL>').links, hasLength(1500));
     });
     test('not a bookmark file', () {
-      expect(() => BackupFormat.fromBookmarkHtml('<p>hello</p>'),
-          throwsFormatException);
+      expect(
+        () => BackupFormat.fromBookmarkHtml('<p>hello</p>'),
+        throwsFormatException,
+      );
     });
   });
 
@@ -80,10 +82,11 @@ void main() {
       ],
       links: [
         BackupLink(
-            url: 'https://a.com',
-            title: 'A',
-            collectionId: 2,
-            createdAt: DateTime.utc(2026, 10, 28, 15, 14)),
+          url: 'https://a.com',
+          title: 'A',
+          collectionId: 2,
+          createdAt: DateTime.utc(2026, 10, 28, 15, 14),
+        ),
         const BackupLink(url: 'https://b.com'),
       ],
     );
@@ -98,14 +101,19 @@ void main() {
     });
     test('rejects other files and newer versions', () {
       expect(() => BackupFormat.fromJson('nope'), throwsFormatException);
-      expect(() => BackupFormat.fromJson('{"app":"other"}'),
-          throwsFormatException);
-      expect(() => BackupFormat.fromJson('{"app":"linkbox","version":99}'),
-          throwsFormatException);
+      expect(
+        () => BackupFormat.fromJson('{"app":"other"}'),
+        throwsFormatException,
+      );
+      expect(
+        () => BackupFormat.fromJson('{"app":"linkbox","version":99}'),
+        throwsFormatException,
+      );
     });
     test('HTML export can be imported again', () {
-      final back =
-          BackupFormat.fromBookmarkHtml(BackupFormat.toBookmarkHtml(data));
+      final back = BackupFormat.fromBookmarkHtml(
+        BackupFormat.toBookmarkHtml(data),
+      );
       expect(back.links, hasLength(2));
       expect(back.collections.single.name, 'Design');
     });

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app/theme/tokens.dart';
@@ -125,8 +125,8 @@ class _BlinkingMascotState extends State<BlinkingMascot> {
 
   @override
   Widget build(BuildContext context) => Mascot(
-        _closed ? MascotMood.heroBlink : MascotMood.hero,
-        size: widget.size,
-        bodyColor: widget.bodyColor,
-      );
+    _closed ? MascotMood.heroBlink : MascotMood.hero,
+    size: widget.size,
+    bodyColor: widget.bodyColor,
+  );
 }

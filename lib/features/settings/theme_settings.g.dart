@@ -47,7 +47,7 @@ final class ThemeSettingsProvider
   }
 }
 
-String _$themeSettingsHash() => r'7f36cb7be167c8ade117bf7159a8a997f8924fdf';
+String _$themeSettingsHash() => r'0743867f7d3ffef71cc2756c52f40170c4fd5c37';
 
 /// Light / dark / system, AMOLED, dynamic color and accent, saved in
 /// settings (`theme_mode`, `amoled`, `dynamic_color`, `accent`).

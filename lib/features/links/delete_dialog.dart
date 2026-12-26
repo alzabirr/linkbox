@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../app/theme/typography.dart';
@@ -32,18 +32,25 @@ Future<bool> showConfirmDialog(
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: AppColors.ink.withValues(alpha: 0.55),
-    transitionDuration:
-        AppMotion.reduce(context) ? AppMotion.reduced : AppMotion.select,
+    transitionDuration: AppMotion.reduce(context)
+        ? AppMotion.reduced
+        : AppMotion.select,
     transitionBuilder: (context, anim, _, child) => FadeTransition(
       opacity: anim,
       child: ScaleTransition(
-        scale: Tween(begin: 0.94, end: 1.0)
-            .animate(CurvedAnimation(parent: anim, curve: Curves.easeOut)),
+        scale: Tween(
+          begin: 0.94,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOut)),
         child: child,
       ),
     ),
     pageBuilder: (context, _, _) => _DeleteDialog(
-        title: title, body: body, confirm: confirm, cancel: cancel),
+      title: title,
+      body: body,
+      confirm: confirm,
+      cancel: cancel,
+    ),
   );
   return ok ?? false;
 }
@@ -86,13 +93,17 @@ class _DeleteDialog extends StatelessWidget {
                   children: [
                     const Center(child: Mascot(MascotMood.sad, size: 84)),
                     const SizedBox(height: 12),
-                    Text(title,
-                        textAlign: TextAlign.center,
-                        style: AppText.display(28, color: t.text)),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: AppText.display(28, color: t.text),
+                    ),
                     const SizedBox(height: 12),
-                    Text(body,
-                        textAlign: TextAlign.center,
-                        style: AppText.body(15, height: 1.5, color: t.text)),
+                    Text(
+                      body,
+                      textAlign: TextAlign.center,
+                      style: AppText.body(15, height: 1.5, color: t.text),
+                    ),
                     const SizedBox(height: 20),
                     BoldButton(
                       label: confirm,

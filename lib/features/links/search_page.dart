@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/tokens.dart';
@@ -35,9 +35,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     super.initState();
     if (widget.collectionId != null) {
       // After the first frame: providers can't change during build.
-      WidgetsBinding.instance.addPostFrameCallback((_) => ref
-          .read(searchCollectionProvider.notifier)
-          .set(widget.collectionId));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => ref
+            .read(searchCollectionProvider.notifier)
+            .set(widget.collectionId),
+      );
     }
   }
 
@@ -67,7 +69,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       options: {-1: l.allCollections, for (final c in cols) c.id: c.name},
     );
     if (picked != null) {
-      ref.read(searchCollectionProvider.notifier).set(picked == -1 ? null : picked);
+      ref
+          .read(searchCollectionProvider.notifier)
+          .set(picked == -1 ? null : picked);
     }
   }
 
@@ -100,16 +104,18 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           if (query.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 6, 2, 10),
-              child: Text(l.searchResultCount(results.length, query),
-                  style: AppText.display(18, color: t.text)),
+              child: Text(
+                l.searchResultCount(results.length, query),
+                style: AppText.display(18, color: t.text),
+              ),
             ),
           for (final link in results) ...[
             LinkTile(
               key: ValueKey(link.id),
               seed: link.url,
               title: link.displayTitle,
-              subtitle: link.collectionId != null &&
-                      names[link.collectionId] != null
+              subtitle:
+                  link.collectionId != null && names[link.collectionId] != null
                   ? l.linkSubtitle(link.domain, names[link.collectionId]!)
                   : link.domain,
               kind: link.kind,
@@ -208,8 +214,10 @@ class _Pill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label,
-                style: AppText.body(13, weight: FontWeight.w700, color: fg)),
+            Text(
+              label,
+              style: AppText.body(13, weight: FontWeight.w700, color: fg),
+            ),
             const SizedBox(width: 6),
             AppIcon(AppIcons.chevronDown, size: 16, color: fg),
           ],
@@ -236,13 +244,17 @@ class _NoResults extends StatelessWidget {
         children: [
           const Mascot(MascotMood.confused, size: 110),
           const SizedBox(height: 10),
-          Text(l.noResultsTitle(query),
-              textAlign: TextAlign.center,
-              style: AppText.display(28, height: 1.1, color: t.text)),
+          Text(
+            l.noResultsTitle(query),
+            textAlign: TextAlign.center,
+            style: AppText.display(28, height: 1.1, color: t.text),
+          ),
           const SizedBox(height: 10),
-          Text(l.noResultsBody,
-              textAlign: TextAlign.center,
-              style: AppText.body(15, height: 1.5, color: t.text)),
+          Text(
+            l.noResultsBody,
+            textAlign: TextAlign.center,
+            style: AppText.body(15, height: 1.5, color: t.text),
+          ),
           const SizedBox(height: 16),
           BoldButton(
             label: l.clearSearch,

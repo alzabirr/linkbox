@@ -48,17 +48,25 @@ class UrlUtils {
       final id = path.substring(1).split('/').first;
       host = 'youtube.com';
       path = '/watch';
-      query = {...query, 'v': [id]};
+      query = {
+        ...query,
+        'v': [id],
+      };
     }
     if (host == 'youtube.com' && path.startsWith('/shorts/')) {
       final id = path.substring('/shorts/'.length).split('/').first;
       path = '/watch';
-      query = {...query, 'v': [id]};
+      query = {
+        ...query,
+        'v': [id],
+      };
     }
 
-    query.removeWhere((k, _) =>
-        k.toLowerCase().startsWith('utm_') ||
-        _tracking.contains(k.toLowerCase()));
+    query.removeWhere(
+      (k, _) =>
+          k.toLowerCase().startsWith('utm_') ||
+          _tracking.contains(k.toLowerCase()),
+    );
     if (host == 'youtube.com' && path == '/watch') {
       // Only the video id matters (drop t=, list=, feature=…).
       query.removeWhere((k, _) => k != 'v');
@@ -73,10 +81,11 @@ class UrlUtils {
     final q = [
       for (final k in keys)
         for (final v in query[k]!)
-          '${Uri.encodeQueryComponent(k)}=${Uri.encodeQueryComponent(v)}'
+          '${Uri.encodeQueryComponent(k)}=${Uri.encodeQueryComponent(v)}',
     ].join('&');
 
-    final port = uri.hasPort &&
+    final port =
+        uri.hasPort &&
             !((uri.scheme == 'http' && uri.port == 80) ||
                 (uri.scheme == 'https' && uri.port == 443))
         ? ':${uri.port}'

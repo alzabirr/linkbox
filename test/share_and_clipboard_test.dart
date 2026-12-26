@@ -39,8 +39,10 @@ void main() {
     tearDown(() => c.dispose());
 
     test('saves the first link found in the shared text', () async {
-      shareText('Look at this https://example.com/a?utm_source=x !',
-          subject: 'A nice page');
+      shareText(
+        'Look at this https://example.com/a?utm_source=x !',
+        subject: 'A nice page',
+      );
       c = ProviderContainer(overrides: overrides);
       final s = await runShare(c);
       expect(s, isA<ShareSaved>());
@@ -70,8 +72,7 @@ void main() {
   group('clipboard prompt', () {
     String? clip;
     setUp(() {
-      messenger.setMockMethodCallHandler(SystemChannels.platform,
-          (call) async {
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
         switch (call.method) {
           case 'Clipboard.hasStrings':
             return {'value': clip != null};

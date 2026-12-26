@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,20 +29,27 @@ class CollectionsPage extends ConsumerWidget {
 
     final rows = <Widget>[];
     for (var i = 0; i < cols.length; i += 2) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: AppSizes.gridGap),
-        child: Row(
-          children: [
-            Expanded(child: _Tile(collection: cols[i], stats: stats[cols[i].id])),
-            const SizedBox(width: AppSizes.gridGap),
-            Expanded(
-              child: i + 1 < cols.length
-                  ? _Tile(collection: cols[i + 1], stats: stats[cols[i + 1].id])
-                  : const SizedBox(),
-            ),
-          ],
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSizes.gridGap),
+          child: Row(
+            children: [
+              Expanded(
+                child: _Tile(collection: cols[i], stats: stats[cols[i].id]),
+              ),
+              const SizedBox(width: AppSizes.gridGap),
+              Expanded(
+                child: i + 1 < cols.length
+                    ? _Tile(
+                        collection: cols[i + 1],
+                        stats: stats[cols[i + 1].id],
+                      )
+                    : const SizedBox(),
+              ),
+            ],
+          ),
         ),
-      ));
+      );
     }
 
     return SafeArea(
@@ -72,7 +79,9 @@ class CollectionsPage extends ConsumerWidget {
                 _AllLinksTile(
                   count: total,
                   onTap: () {
-                    ref.read(homeCollectionFilterProvider.notifier).select(null);
+                    ref
+                        .read(homeCollectionFilterProvider.notifier)
+                        .select(null);
                     context.go(Routes.links);
                   },
                 ),
@@ -88,12 +97,20 @@ class CollectionsPage extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      AppIcon(AppIcons.plus, size: 18, color: context.tokens.text),
+                      AppIcon(
+                        AppIcons.plus,
+                        size: 18,
+                        color: context.tokens.text,
+                      ),
                       const SizedBox(width: 8),
-                      Text(l.createACollection,
-                          style: AppText.body(15,
-                              weight: FontWeight.w700,
-                              color: context.tokens.text)),
+                      Text(
+                        l.createACollection,
+                        style: AppText.body(
+                          15,
+                          weight: FontWeight.w700,
+                          color: context.tokens.text,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -118,14 +135,13 @@ class _AllLinksTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = context.tokens;
     Widget mini(Color c, double angle) => Transform.rotate(
-          angle: angle * 3.14159 / 180,
-          child: Container(
-            width: 60,
-            height: 44,
-            decoration: boldBox(
-                fill: c, outline: AppColors.white, radius: 10),
-          ),
-        );
+      angle: angle * 3.14159 / 180,
+      child: Container(
+        width: 60,
+        height: 44,
+        decoration: boldBox(fill: c, outline: AppColors.white, radius: 10),
+      ),
+    );
     return BoldCard(
       height: 112,
       fill: AppColors.ink,
@@ -144,13 +160,19 @@ class _AllLinksTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$count',
-                    style: AppText.display(40,
-                        height: 1, color: AppColors.white)),
+                Text(
+                  '$count',
+                  style: AppText.display(40, height: 1, color: AppColors.white),
+                ),
                 const SizedBox(height: 2),
-                Text(l.allLinks,
-                    style: AppText.body(15,
-                        weight: FontWeight.w700, color: AppColors.white)),
+                Text(
+                  l.allLinks,
+                  style: AppText.body(
+                    15,
+                    weight: FontWeight.w700,
+                    color: AppColors.white,
+                  ),
+                ),
               ],
             ),
           ),
@@ -191,19 +213,22 @@ class _Tile extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: boldBox(
-                    fill: AppColors.white,
-                    outline: AppColors.ink,
-                    radius: AppShape.rSmall),
+                  fill: AppColors.white,
+                  outline: AppColors.ink,
+                  radius: AppShape.rSmall,
+                ),
                 child: Center(
                   child: AppIcon(
-                      AppIcons.collectionIcons[collection.icon] ??
-                          AppIcons.star,
-                      color: AppColors.ink),
+                    AppIcons.collectionIcons[collection.icon] ?? AppIcons.star,
+                    color: AppColors.ink,
+                  ),
                 ),
               ),
               const Spacer(),
-              Text('$count',
-                  style: AppText.display(34, height: 1, color: AppColors.ink)),
+              Text(
+                '$count',
+                style: AppText.display(34, height: 1, color: AppColors.ink),
+              ),
             ],
           ),
           Column(
@@ -216,17 +241,24 @@ class _Tile extends StatelessWidget {
                     const SizedBox(width: 4),
                   ],
                   Expanded(
-                    child: Text(collection.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.display(20, color: AppColors.ink)),
+                    child: Text(
+                      collection.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.display(20, color: AppColors.ink),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 2),
-              Text(l.updatedWhen(relativeDay(context, updated)),
-                  style: AppText.body(12,
-                      weight: FontWeight.w600, color: AppColors.ink)),
+              Text(
+                l.updatedWhen(relativeDay(context, updated)),
+                style: AppText.body(
+                  12,
+                  weight: FontWeight.w600,
+                  color: AppColors.ink,
+                ),
+              ),
             ],
           ),
         ],

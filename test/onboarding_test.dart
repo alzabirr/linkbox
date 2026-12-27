@@ -24,10 +24,29 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Save links for later'), findsOneWidget);
-    await tester.tap(find.text('Let’s go'));
+    expect(find.text('You saved it.\nThen lost it.'), findsOneWidget);
+    await tester.tap(find.text('That’s me'));
     await tester.pumpAndSettle();
-    expect(find.text('Save from any app in one tap'), findsOneWidget);
+    expect(find.text('Never opened'), findsOneWidget);
+    await tester.tap(find.text('There’s a better way'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meet Clipi'), findsOneWidget);
+    await tester.tap(find.text('Show me how'));
+    await tester.pumpAndSettle();
+    expect(find.text('Try saving this reel to Clipi'), findsOneWidget);
+    await tester.tap(find.text('Tap Share'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tap Clipi'), findsOneWidget);
+    await tester.tap(find.text('Clipi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Recipes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save to Recipes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('It’s in Recipes'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Your links stay on your phone'), findsOneWidget);
@@ -54,6 +73,47 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(LinkCard), findsOneWidget);
+  });
+
+  testWidgets('small screen: go back from the practice sheet and skip', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final c = ProviderContainer(
+      overrides: await testOverrides(onboardingDone: false),
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: c, child: const LinkboxApp()),
+    );
+    await tester.pumpAndSettle();
+    for (final label in [
+      'That’s me',
+      'There’s a better way',
+      'Show me how',
+      'Tap Share',
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Tap Clipi'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Try saving this reel to Clipi'), findsOneWidget);
+    for (final label in ['Tap Share', 'Clipi', 'Recipes', 'Save to Recipes']) {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Saved!'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add first link'), findsOneWidget);
   });
 
   test('settings are saved', () async {

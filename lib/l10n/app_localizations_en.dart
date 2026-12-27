@@ -1023,19 +1023,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startSaving => 'Start saving';
 
   @override
-  String get ob1Title => 'Save links for later';
+  String get obLost => 'You saved it.\nThen lost it.';
+
+  @override
+  String get obLostBody =>
+      'Was it a Chrome tab, a Facebook post or an Instagram reel?';
+
+  @override
+  String get obMe => 'That’s me';
+
+  @override
+  String get obBuried => 'Saved for later.\nBuried by tomorrow.';
+
+  @override
+  String get obBuriedBody =>
+      'The more you save, the harder it gets to find that one link.';
+
+  @override
+  String get obUnopened => 'Never opened';
+
+  @override
+  String get obBetter => 'There’s a better way';
+
+  @override
+  String get ob1Title => 'Meet Clipi';
 
   @override
   String get ob1Body =>
-      'Tap Share on a video, post or article and choose Clipi. Search your saved links anytime.';
+      'Save links from any app. A word is all you need to find them again.';
 
   @override
-  String get ob2Title => 'Save from any app in one tap';
+  String get obQuery => 'noodles';
 
   @override
-  String ob2Body(String share, String app) {
-    return 'In YouTube, Chrome or Reddit, tap $share, then pick $app. Copied a link? We’ll offer to save it.';
-  }
+  String get obFound => 'Found it!';
+
+  @override
+  String get obShow => 'Show me how';
+
+  @override
+  String get obReel => 'Try saving this reel to Clipi';
+
+  @override
+  String get obTapShare => 'Tap Share';
+
+  @override
+  String get obChoose => 'Tap Clipi';
+
+  @override
+  String get obSharing => 'Sharing link';
+
+  @override
+  String get obSaveTo => 'Save to Clipi';
+
+  @override
+  String get obPick => 'Pick Recipes';
+
+  @override
+  String get obRecipes => 'Recipes';
+
+  @override
+  String get obTravel => 'Travel';
+
+  @override
+  String get obHome => 'Home ideas';
+
+  @override
+  String get obNowSave => 'Now tap Save';
+
+  @override
+  String get obSaveRecipe => 'Save to Recipes';
+
+  @override
+  String get obSaved => 'Saved!';
+
+  @override
+  String get obDetail => 'It’s in Recipes';
+
+  @override
+  String get obSavedBody =>
+      'Clipi saves shared links automatically. Use Change collection to organize them. This recipe was just for practice.';
+
+  @override
+  String get obRecipe => 'Garlic chili noodles';
+
+  @override
+  String get obSample => 'Demo reel';
+
+  @override
+  String get obTime => '15 minutes · 5 ingredients';
 
   @override
   String get shareWord => 'Share';

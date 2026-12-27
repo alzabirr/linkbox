@@ -1023,19 +1023,95 @@ class AppLocalizationsBn extends AppLocalizations {
   String get startSaving => 'সেভ করা শুরু করুন';
 
   @override
-  String get ob1Title => 'লিংক সেভ করুন, পরে খুঁজে নিন';
+  String get obLost => 'সেভ করেছিলেন।\nতারপর হারিয়ে গেল।';
+
+  @override
+  String get obLostBody =>
+      'Chrome-এর ট্যাবে, Facebook-এর পোস্টে নাকি Instagram-এর রিলে ছিল লিংকটা?';
+
+  @override
+  String get obMe => 'আমারও এমন হয়';
+
+  @override
+  String get obBuried => 'সেভ তো করলেন।\nপরে খুঁজে পাবেন?';
+
+  @override
+  String get obBuriedBody =>
+      'যত লিংক জমে, দরকারের সময় ঠিক সেই লিংকটা খুঁজে পাওয়া তত কঠিন হয়।';
+
+  @override
+  String get obUnopened => 'খোলা হয়নি';
+
+  @override
+  String get obBetter => 'আরও সহজ উপায় আছে';
+
+  @override
+  String get ob1Title => 'পরিচয় হোক Clipi-র সঙ্গে';
 
   @override
   String get ob1Body =>
-      'ভিডিও, পোস্ট বা লেখা থেকে শেয়ার চাপুন, তারপর Clipi বেছে নিন। সেভ করা লিংক পরে সার্চ করে খুঁজে পাবেন।';
+      'যেকোনো অ্যাপের লিংক সেভ করুন। পরে একটি শব্দ দিয়েই খুঁজে নিন।';
 
   @override
-  String get ob2Title => 'যেকোনো অ্যাপ থেকে এক ট্যাপে সেভ';
+  String get obQuery => 'নুডলস';
 
   @override
-  String ob2Body(String share, String app) {
-    return 'YouTube, Chrome বা Reddit-এ $share ট্যাপ করুন, তারপর $app বাছুন। লিংক কপি করেছেন? আমরা সেভ করার কথা বলব।';
-  }
+  String get obFound => 'পেয়ে গেছি!';
+
+  @override
+  String get obShow => 'কীভাবে দেখান';
+
+  @override
+  String get obReel => 'রিলটি Clipi-তে সেভ করে দেখুন';
+
+  @override
+  String get obTapShare => 'শেয়ার চাপুন';
+
+  @override
+  String get obChoose => 'Clipi চাপুন';
+
+  @override
+  String get obSharing => 'লিংক শেয়ার';
+
+  @override
+  String get obSaveTo => 'Clipi-তে সেভ করুন';
+
+  @override
+  String get obPick => 'রেসিপি বেছে নিন';
+
+  @override
+  String get obRecipes => 'রেসিপি';
+
+  @override
+  String get obTravel => 'ভ্রমণ';
+
+  @override
+  String get obHome => 'ঘর সাজানো';
+
+  @override
+  String get obNowSave => 'এবার সেভ চাপুন';
+
+  @override
+  String get obSaveRecipe => 'রেসিপিতে সেভ করুন';
+
+  @override
+  String get obSaved => 'সেভ হয়েছে!';
+
+  @override
+  String get obDetail => 'রেসিপিতে পাবেন';
+
+  @override
+  String get obSavedBody =>
+      'Clipi-তে শেয়ার করলেই লিংক সেভ হয়। পরে কালেকশন বদলাতে পারেন। এই রেসিপিটি শুধু অনুশীলনের জন্য।';
+
+  @override
+  String get obRecipe => 'চিলি গার্লিক নুডলস';
+
+  @override
+  String get obSample => 'নমুনা রিল';
+
+  @override
+  String get obTime => '১৫ মিনিট · ৫ উপকরণ';
 
   @override
   String get shareWord => 'শেয়ার';

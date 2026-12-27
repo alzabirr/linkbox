@@ -7,11 +7,11 @@ class AppColors {
   AppColors._();
 
   static const ink = Color(0xFF141414);
-  static const paper = Color(0xFFFDF6EC);
-  static const surface = Color(0xFFFFFFFF);
-  static const sand = Color(0xFFF3EBDD);
-  static const sandDeep = Color(0xFFEADFCB); // switch track off, loading bars
-  static const sandLine = Color(0xFFD9CDB8);
+  static const paper = Color(0xFFE3E4E6);
+  static const surface = Color(0xFFF1F2F3);
+  static const sand = Color(0xFFD9DBDE);
+  static const sandDeep = Color(0xFFCBCED2); // switch track off, loading bars
+  static const sandLine = Color(0xFFB8BCC1);
   static const muted = Color(0xFF4A4A4A);
   static const primary = Color(0xFFFF8A3D);
   static const sun = Color(0xFFFFD23F);
@@ -171,7 +171,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// Page background.
   final Color background;
 
-  /// Cards, inputs, nav bar, sheets.
+  /// Cards, inputs and sheets.
   final Color surface;
 
   /// Small boxes inside a surface (dark mode only differs).

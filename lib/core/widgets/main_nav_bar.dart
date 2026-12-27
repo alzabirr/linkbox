@@ -33,7 +33,7 @@ class MainNavBar extends StatelessWidget {
       height: AppSizes.navHeight + bottom,
       padding: EdgeInsets.only(bottom: bottom),
       decoration: BoxDecoration(
-        color: t.isDark ? t.background : t.surface,
+        color: t.background,
         border: Border(
           top: BorderSide(color: t.outline, width: AppShape.stroke),
         ),

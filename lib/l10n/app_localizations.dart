@@ -1769,29 +1769,179 @@ abstract class AppLocalizations {
   /// **'Start saving'**
   String get startSaving;
 
+  /// No description provided for @obLost.
+  ///
+  /// In en, this message translates to:
+  /// **'You saved it.\nThen lost it.'**
+  String get obLost;
+
+  /// No description provided for @obLostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Was it a Chrome tab, a Facebook post or an Instagram reel?'**
+  String get obLostBody;
+
+  /// No description provided for @obMe.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s me'**
+  String get obMe;
+
+  /// No description provided for @obBuried.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for later.\nBuried by tomorrow.'**
+  String get obBuried;
+
+  /// No description provided for @obBuriedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The more you save, the harder it gets to find that one link.'**
+  String get obBuriedBody;
+
+  /// No description provided for @obUnopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Never opened'**
+  String get obUnopened;
+
+  /// No description provided for @obBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'There’s a better way'**
+  String get obBetter;
+
   /// No description provided for @ob1Title.
   ///
   /// In en, this message translates to:
-  /// **'Save links for later'**
+  /// **'Meet Clipi'**
   String get ob1Title;
 
   /// No description provided for @ob1Body.
   ///
   /// In en, this message translates to:
-  /// **'Tap Share on a video, post or article and choose Clipi. Search your saved links anytime.'**
+  /// **'Save links from any app. A word is all you need to find them again.'**
   String get ob1Body;
 
-  /// No description provided for @ob2Title.
+  /// No description provided for @obQuery.
   ///
   /// In en, this message translates to:
-  /// **'Save from any app in one tap'**
-  String get ob2Title;
+  /// **'noodles'**
+  String get obQuery;
 
-  /// No description provided for @ob2Body.
+  /// No description provided for @obFound.
   ///
   /// In en, this message translates to:
-  /// **'In YouTube, Chrome or Reddit, tap {share}, then pick {app}. Copied a link? We’ll offer to save it.'**
-  String ob2Body(String share, String app);
+  /// **'Found it!'**
+  String get obFound;
+
+  /// No description provided for @obShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me how'**
+  String get obShow;
+
+  /// No description provided for @obReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Try saving this reel to Clipi'**
+  String get obReel;
+
+  /// No description provided for @obTapShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Share'**
+  String get obTapShare;
+
+  /// No description provided for @obChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Clipi'**
+  String get obChoose;
+
+  /// No description provided for @obSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing link'**
+  String get obSharing;
+
+  /// No description provided for @obSaveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Clipi'**
+  String get obSaveTo;
+
+  /// No description provided for @obPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Recipes'**
+  String get obPick;
+
+  /// No description provided for @obRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get obRecipes;
+
+  /// No description provided for @obTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get obTravel;
+
+  /// No description provided for @obHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home ideas'**
+  String get obHome;
+
+  /// No description provided for @obNowSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap Save'**
+  String get obNowSave;
+
+  /// No description provided for @obSaveRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Recipes'**
+  String get obSaveRecipe;
+
+  /// No description provided for @obSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved!'**
+  String get obSaved;
+
+  /// No description provided for @obDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It’s in Recipes'**
+  String get obDetail;
+
+  /// No description provided for @obSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipi saves shared links automatically. Use Change collection to organize them. This recipe was just for practice.'**
+  String get obSavedBody;
+
+  /// No description provided for @obRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Garlic chili noodles'**
+  String get obRecipe;
+
+  /// No description provided for @obSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo reel'**
+  String get obSample;
+
+  /// No description provided for @obTime.
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes · 5 ingredients'**
+  String get obTime;
 
   /// No description provided for @shareWord.
   ///

@@ -14,10 +14,10 @@ The token board is `design/html/99-design-tokens-board.html`.
 | Token | Hex | Used for |
 | --- | --- | --- |
 | `ink` | `#141414` | All text, outlines, shadows |
-| `paper` | `#FDF6EC` | App background (light) |
-| `surface` | `#FFFFFF` | Cards, inputs, nav bar, list rows |
-| `sand` | `#F3EBDD` | Disabled fields, switch track off, segmented track |
-| `sandLine` | `#D9CDB8` | Dashed dividers |
+| `paper` | `#E3E4E6` | App and bottom navigation background (light) |
+| `surface` | `#F1F2F3` | Cards, inputs, list rows |
+| `sand` | `#D9DBDE` | Disabled fields, switch track off, segmented track |
+| `sandLine` | `#B8BCC1` | Dashed dividers |
 | `muted` | `#4A4A4A` | Secondary text on light backgrounds |
 | `primary` | `#FF8A3D` | Main buttons, FAB (user can change it in Settings) |
 | `sun` | `#FFD23F` | Selected state, prompts, active nav pill |
@@ -36,8 +36,8 @@ The token board is `design/html/99-design-tokens-board.html`.
 
 | Token | Light | Dark (AMOLED) |
 | --- | --- | --- |
-| background | `#FDF6EC` | `#000000` |
-| sheet / surface | `#FFFFFF` | `#141414` |
+| background | `#E3E4E6` | `#000000` |
+| sheet / surface | `#F1F2F3` | `#141414` |
 | outline + shadow | `#141414` | `#FFFFFF` |
 | text | `#141414` | `#FFFFFF` (inside colored cards: still `#141414`) |
 | secondary text | `#4A4A4A` | `#C8C8C8` |
@@ -175,10 +175,10 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static const ink = Color(0xFF141414);
-  static const paper = Color(0xFFFDF6EC);
-  static const surface = Color(0xFFFFFFFF);
-  static const sand = Color(0xFFF3EBDD);
-  static const sandLine = Color(0xFFD9CDB8);
+  static const paper = Color(0xFFE3E4E6);
+  static const surface = Color(0xFFF1F2F3);
+  static const sand = Color(0xFFD9DBDE);
+  static const sandLine = Color(0xFFB8BCC1);
   static const muted = Color(0xFF4A4A4A);
   static const primary = Color(0xFFFF8A3D);
   static const sun = Color(0xFFFFD23F);

@@ -15,7 +15,6 @@ import '../../core/widgets/icon_box.dart';
 import '../../core/widgets/link_card.dart';
 import '../../core/widgets/link_tile.dart';
 import '../../core/widgets/mascot.dart';
-import '../../core/widgets/page_header.dart';
 import '../../core/widgets/scene_art.dart';
 import '../../core/widgets/motion_switcher.dart';
 import '../../l10n/app_localizations.dart';
@@ -61,20 +60,23 @@ class HomePage extends ConsumerWidget {
       });
     }
 
-    Widget body;
-    if (total == 0) {
-      body = const _EmptyState();
-    } else {
-      body = items.isEmpty && links.hasValue
-          ? _NoLinksHere(text: l.emptyCollection)
-          : isGrid
-          ? _LinkGrid(links: items, collections: collections)
-          : _LinkList(links: items, collections: collections);
-    }
-
     if (total == 0) {
       return const SafeArea(bottom: false, child: _EmptyState());
     }
+
+    final chips = _CollectionChips(
+      collections: collections,
+      selected: filter,
+      allLabel: l.chipAll,
+      onSelect: ref.read(homeCollectionFilterProvider.notifier).select,
+    );
+    final header = _LinksHeader(
+      chips: chips,
+      isGrid: isGrid,
+      onSort: () => showSortSheet(context, ref),
+      onToggle: ref.read(homeViewModeProvider.notifier).toggle,
+      onSearch: () => context.push(Routes.search),
+    );
 
     return PopScope(
       canPop: !selecting,
@@ -91,55 +93,40 @@ class HomePage extends ConsumerWidget {
                 if (selecting) ...[
                   SelectionTopBar(visible: items),
                   const SizedBox(height: 4),
-                ] else ...[
-                  PageHeader(
-                    title: l.homeTitle,
-                    actions: [
-                      IconBox(
-                        icon: AppIcons.sort,
-                        tooltip: l.sortTooltip,
-                        onPressed: () => showSortSheet(context, ref),
-                      ),
-                      IconBox(
-                        icon: isGrid ? AppIcons.list : AppIcons.grid,
-                        iconSize: isGrid ? 22 : 20,
-                        tooltip: isGrid ? l.switchToList : l.switchToGrid,
-                        kind: IconBoxKind.sun,
-                        onPressed: ref
-                            .read(homeViewModeProvider.notifier)
-                            .toggle,
-                      ),
-                    ],
-                  ),
                 ],
                 Expanded(
                   child: MotionSwitcher(
-                    child: Column(
+                    child: CustomScrollView(
                       key: ValueKey(view),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!selecting) ...[
-                          // The list view (02) has no search bar.
-                          if (isGrid)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                              child: BoldSearchField(
-                                hint: l.searchHint,
-                                clearLabel: l.clearSearch,
-                                readOnly: true,
-                                onTap: () => context.push(Routes.search),
-                              ),
-                            ),
-                          _CollectionChips(
-                            collections: collections,
-                            selected: filter,
-                            allLabel: l.chipAll,
-                            onSelect: ref
-                                .read(homeCollectionFilterProvider.notifier)
-                                .select,
+                      slivers: [
+                        if (!selecting)
+                          SliverPersistentHeader(
+                            pinned: true,
+                            delegate: header,
                           ),
-                        ],
-                        Expanded(child: body),
+                        if (items.isEmpty && links.hasValue)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _NoLinksHere(text: l.emptyCollection),
+                          )
+                        else
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              16,
+                              14,
+                              18,
+                              _bottomPadding,
+                            ),
+                            sliver: isGrid
+                                ? _LinkGrid(
+                                    links: items,
+                                    collections: collections,
+                                  )
+                                : _LinkList(
+                                    links: items,
+                                    collections: collections,
+                                  ),
+                          ),
                       ],
                     ),
                   ),
@@ -172,7 +159,146 @@ class HomePage extends ConsumerWidget {
   }
 }
 
+/// The scroll position drives both the search handoff and the pinned filters.
+class _LinksHeader extends SliverPersistentHeaderDelegate {
+  _LinksHeader({
+    required this.chips,
+    required this.isGrid,
+    required this.onSort,
+    required this.onToggle,
+    required this.onSearch,
+  });
+
+  final Widget chips;
+  final bool isGrid;
+  final VoidCallback onSort;
+  final VoidCallback onToggle;
+  final VoidCallback onSearch;
+
+  static const _toolbar = 20 + AppSizes.iconBox + 6;
+  static const _searchSpace = 12 + AppSizes.searchHeight;
+  static const _lift = 10.0;
+  @override
+  double get minExtent => maxExtent - _searchSpace;
+  @override
+  double get maxExtent => _toolbar + _searchSpace + _CollectionChips.height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final l = AppLocalizations.of(context);
+    final progress = (shrinkOffset / _searchSpace).clamp(0.0, 1.0);
+    final compact = progress >= .5;
+    final fade = AppMotion.reduce(context)
+        ? (compact ? 1.0 : 0.0)
+        : Curves.easeInOut.transform(progress);
+    return ColoredBox(
+      color: context.tokens.background,
+      child: Stack(
+        children: [
+          Positioned(
+            top: 20 - _lift * progress,
+            left: 20,
+            right: 16,
+            height: AppSizes.iconBox,
+            child: Row(
+              children: [
+                Expanded(
+                  child: ExcludeSemantics(
+                    excluding: compact,
+                    child: Opacity(
+                      opacity: 1 - fade,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          l.homeTitle,
+                          style: context.text.headlineLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                IconBox(
+                  icon: AppIcons.sort,
+                  tooltip: l.sortTooltip,
+                  onPressed: onSort,
+                ),
+                const SizedBox(width: 8),
+                IconBox(
+                  icon: isGrid ? AppIcons.list : AppIcons.grid,
+                  iconSize: isGrid ? 22 : 20,
+                  tooltip: isGrid ? l.switchToList : l.switchToGrid,
+                  kind: IconBoxKind.sun,
+                  onPressed: onToggle,
+                ),
+                if (fade > 0)
+                  Align(
+                    widthFactor: fade,
+                    child: Transform.scale(
+                      scale: fade,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: IgnorePointer(
+                          ignoring: !compact,
+                          child: Opacity(
+                            opacity: fade,
+                            child: IconBox(
+                              icon: AppIcons.search,
+                              tooltip: l.searchLabel,
+                              onPressed: onSearch,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (fade < 1)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: _CollectionChips.height + 10 * progress,
+              height: _searchSpace,
+              child: Transform.scale(
+                scale: 1 - progress,
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: IgnorePointer(
+                    ignoring: compact,
+                    child: Opacity(
+                      opacity: 1 - fade,
+                      child: BoldSearchField(
+                        hint: l.searchHint,
+                        clearLabel: l.clearSearch,
+                        readOnly: true,
+                        onTap: onSearch,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Positioned(left: 0, right: 0, bottom: 5 * progress, child: chips),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_LinksHeader oldDelegate) => true;
+}
+
 class _CollectionChips extends StatelessWidget {
+  static const height = 56.0;
+
   const _CollectionChips({
     required this.collections,
     required this.selected,
@@ -187,27 +313,57 @@ class _CollectionChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final background = context.tokens.background;
+    // The end padding keeps the first and last chips outside the fades.
+    const edge = 16.0;
     return SizedBox(
-      // 38 chip + 3 px touch padding each side; mockup padding 14 / 4.
-      height: 44 + 11 + 1,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 11, 16, 1),
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          BoldChip(
-            label: allLabel,
-            selected: selected == null,
-            onTap: () => onSelect(null),
-          ),
-          for (final c in collections) ...[
-            const SizedBox(width: 8),
-            BoldChip(
-              label: c.name,
-              color: c.color,
-              selected: selected == c.id,
-              onTap: () => onSelect(c.id),
+          ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false, overscroll: false),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(edge, 11, edge, 1),
+              itemCount: collections.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (_, index) {
+                final item = index == 0 ? null : collections[index - 1];
+                return BoldChip(
+                  label: item?.name ?? allLabel,
+                  color: item?.color,
+                  selected: selected == item?.id,
+                  onTap: () => onSelect(item?.id),
+                );
+              },
             ),
-          ],
+          ),
+          for (final side in [Alignment.centerLeft, Alignment.centerRight])
+            Align(
+              alignment: side,
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: edge,
+                  height: height,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: side,
+                        end: -side,
+                        colors: [
+                          background,
+                          background,
+                          background.withValues(alpha: 0),
+                        ],
+                        stops: const [0, .35, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -286,8 +442,7 @@ class _LinkGrid extends ConsumerWidget with _LinkViewHelpers {
       onRetry: () => ref.read(linkRepositoryProvider).retry(link.id),
     );
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 14, 18, _bottomPadding),
+    return SliverList.separated(
       itemCount: rows,
       separatorBuilder: (_, _) => const SizedBox(height: AppSizes.gridGap),
       itemBuilder: (context, row) {
@@ -323,8 +478,7 @@ class _LinkList extends ConsumerWidget with _LinkViewHelpers {
     final selected = ref.watch(selectionProvider);
     final selecting = selected.isNotEmpty;
     final sel = ref.read(selectionProvider.notifier);
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 14, 18, _bottomPadding),
+    return SliverList.separated(
       itemCount: links.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSizes.listGap),
       itemBuilder: (context, i) {
@@ -443,8 +597,8 @@ class _EmptyState extends StatelessWidget {
                   ),
                   const Positioned(
                     left: 55,
-                    top: 2,
-                    child: BlinkingMascot(size: 190),
+                    top: 16,
+                    child: Mascot(MascotMood.hug, size: 190),
                   ),
                 ],
               ),

@@ -1,0 +1,1270 @@
+diff --git a/lib/app/theme/tokens.dart b/lib/app/theme/tokens.dart
+index 0a266e2..ecc426b 100644
+--- a/lib/app/theme/tokens.dart
++++ b/lib/app/theme/tokens.dart
+@@ -97,8 +97,8 @@ class AppSizes {
+   static const fabHeight = 58.0;
+   static const listThumb = 52.0;
+   static const cardPicture = 92.0;
+-  static const navHeight = 84.0;
+-  static const navPillW = 60.0;
++  static const navHeight = 74.0;
++  static const navPillW = 52.0;
+   static const navPillH = 32.0;
+   static const grabberW = 44.0;
+   static const grabberH = 5.0;
+diff --git a/lib/core/widgets/bold_chip.dart b/lib/core/widgets/bold_chip.dart
+index 35ddd2a..1319153 100644
+--- a/lib/core/widgets/bold_chip.dart
++++ b/lib/core/widgets/bold_chip.dart
+@@ -16,6 +16,7 @@ class BoldChip extends StatelessWidget {
+     this.color,
+     this.selected = false,
+     this.showCheck = false,
++    this.dotOnly = false,
+     this.icon,
+     this.dashed = false,
+     this.height = AppSizes.chipHeight,
+@@ -30,6 +31,7 @@ class BoldChip extends StatelessWidget {
+ 
+   /// Show a check mark when selected (Add link collection picker).
+   final bool showCheck;
++  final bool dotOnly;
+   final AppIconData? icon;
+ 
+   /// Dashed "+ New" chip.
+@@ -48,6 +50,10 @@ class BoldChip extends StatelessWidget {
+       fill = Colors.transparent;
+       fg = t.text;
+       outline = t.outline;
++    } else if (dotOnly) {
++      fill = t.surface;
++      fg = t.text;
++      outline = t.outline;
+     } else if (t.isDark && color != null) {
+       fill = t.background;
+       fg = color!;
+@@ -79,12 +85,14 @@ class BoldChip extends StatelessWidget {
+             outline: outline,
+             radius: height / 2,
+             dashed: dashed,
+-            padding: EdgeInsets.symmetric(
+-              horizontal: leading != null ? 14 : 16,
+-            ),
++            padding: EdgeInsets.symmetric(horizontal: dotOnly ? 12 : 16),
+             child: Row(
+               mainAxisSize: MainAxisSize.min,
+               children: [
++                if (dotOnly && color != null) ...[
++                  CollectionDot(color: color!),
++                  const SizedBox(width: 7),
++                ],
+                 if (leading != null) ...[
+                   AppIcon(leading, size: 15, color: fg),
+                   const SizedBox(width: 6),
+@@ -108,3 +116,18 @@ class BoldChip extends StatelessWidget {
+     );
+   }
+ }
++
++class CollectionDot extends StatelessWidget {
++  const CollectionDot({super.key, required this.color});
++  final Color color;
++  @override
++  Widget build(BuildContext context) => Container(
++    width: 11,
++    height: 11,
++    decoration: BoxDecoration(
++      shape: BoxShape.circle,
++      color: color,
++      border: Border.all(color: AppColors.ink, width: 1.5),
++    ),
++  );
++}
+diff --git a/lib/core/widgets/link_card.dart b/lib/core/widgets/link_card.dart
+index b6198b7..bf84474 100644
+--- a/lib/core/widgets/link_card.dart
++++ b/lib/core/widgets/link_card.dart
+@@ -5,12 +5,13 @@ import '../../app/theme/typography.dart';
+ import 'app_icon.dart';
+ import 'bold_button.dart';
+ import 'bold_card.dart';
++import 'bold_chip.dart';
+ import 'link_picture.dart';
+ import 'scene_art.dart';
+ 
+ enum LinkCardState { normal, loading, failed }
+ 
+-/// Grid card: tag row, framed picture (or scene), 2-line title, domain and
++/// Grid card: full-width cover, collection and type, title, domain and
+ /// number. Also draws the loading / preview-failed states (23) and the
+ /// multi-select look (10).
+ class LinkCard extends StatelessWidget {
+@@ -21,6 +22,7 @@ class LinkCard extends StatelessWidget {
+     required this.domain,
+     required this.number,
+     this.collectionTag,
++    this.collectionColor,
+     this.kindLabel,
+     this.kind = LinkKind.article,
+     this.imageUrl,
+@@ -44,8 +46,9 @@ class LinkCard extends StatelessWidget {
+   /// "NO.001".
+   final String number;
+ 
+-  /// Collection name (shown uppercase), or null for none.
++  /// Collection name, or null for none.
+   final String? collectionTag;
++  final Color? collectionColor;
+ 
+   /// "Video" / "Article" / "Post".
+   final String? kindLabel;
+@@ -72,22 +75,20 @@ class LinkCard extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final t = context.tokens;
+-    final colors = SceneColors.of(seed);
+     final plain = state != LinkCardState.normal;
+-    final fill = plain ? t.surface : colors.frame;
+-    final ink = plain ? t.text : AppColors.ink;
++    final ink = t.text;
+     final duration = AppMotion.reduce(context)
+         ? AppMotion.reduced
+         : AppMotion.select;
+ 
+     final card = BoldCard(
+-      fill: fill,
++      fill: t.surface,
+       radius: AppShape.rCard,
+       stroke: selected ? AppShape.strokeHeavy : AppShape.stroke,
+       shadow: selecting
+           ? (selected ? AppShadows.offLg : 0)
+           : (plain ? 0 : AppShadows.offMd),
+-      padding: const EdgeInsets.all(8),
++      clip: true,
+       onTap: onTap,
+       onLongPress: onLongPress,
+       selected: selecting ? selected : null,
+@@ -98,21 +99,76 @@ class LinkCard extends StatelessWidget {
+           crossAxisAlignment: CrossAxisAlignment.stretch,
+           mainAxisSize: MainAxisSize.min,
+           children: [
+-            _TagRow(tag: collectionTag, kindLabel: kindLabel, color: ink),
+-            const SizedBox(height: 7),
+-            switch (state) {
+-              LinkCardState.normal => _Picture(
++            if (!plain)
++              Container(
+                 height: _pictureHeight,
+-                seed: seed,
+-                kind: kind,
+-                imageUrl: imageUrl,
+-                imageFile: imageFile,
++                foregroundDecoration: BoxDecoration(
++                  border: Border(
++                    bottom: BorderSide(
++                      color: t.outline,
++                      width: AppShape.strokeThin,
++                    ),
++                  ),
++                ),
++                child: LinkPicture(
++                  fallback: BookmarkCover(seed: seed, kind: kind),
++                  imageUrl: imageUrl,
++                  filePath: imageFile,
++                ),
++              ),
++            Padding(
++              padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
++              child: Column(
++                crossAxisAlignment: CrossAxisAlignment.stretch,
++                children: [
++                  if (plain) ...[
++                    if (state == LinkCardState.failed)
++                      _NoPreview(label: noPreviewLabel)
++                    else
++                      const _Striped(),
++                    const SizedBox(height: 8),
++                  ],
++                  if (collectionTag != null || kindLabel != null) ...[
++                    Row(
++                      children: [
++                        if (collectionColor != null) ...[
++                          CollectionDot(color: collectionColor!),
++                          const SizedBox(width: 5),
++                        ],
++                        Expanded(
++                          child: Text(
++                            collectionTag ?? kindLabel!,
++                            maxLines: 1,
++                            overflow: TextOverflow.ellipsis,
++                            style: AppText.body(
++                              12,
++                              weight: FontWeight.w700,
++                              color: t.muted,
++                            ),
++                          ),
++                        ),
++                        if (collectionTag != null && kindLabel != null) ...[
++                          const SizedBox(width: 4),
++                          Flexible(
++                            child: Align(
++                              alignment: Alignment.centerRight,
++                              child: Text(
++                                kindLabel!,
++                                maxLines: 1,
++                                overflow: TextOverflow.ellipsis,
++                                style: AppText.body(11, color: t.muted),
++                              ),
++                            ),
++                          ),
++                        ],
++                      ],
++                    ),
++                    const SizedBox(height: 4),
++                  ],
++                  ..._body(context, ink),
++                ],
+               ),
+-              LinkCardState.failed => _NoPreview(label: noPreviewLabel),
+-              LinkCardState.loading => const _Striped(),
+-            },
+-            const SizedBox(height: 7),
+-            ..._body(context, ink),
++            ),
+           ],
+         ),
+       ),
+@@ -141,59 +197,58 @@ class LinkCard extends StatelessWidget {
+     switch (state) {
+       case LinkCardState.normal:
+         return [
+-          Padding(
+-            padding: const EdgeInsets.symmetric(horizontal: 2),
+-            child: ConstrainedBox(
+-              constraints: const BoxConstraints(minHeight: 36),
+-              child: Text(
+-                title,
+-                maxLines: 2,
+-                overflow: TextOverflow.ellipsis,
+-                style: AppText.body(
+-                  14,
+-                  weight: FontWeight.w700,
+-                  height: 1.3,
+-                  color: ink,
+-                ),
++          ConstrainedBox(
++            constraints: const BoxConstraints(minHeight: 39),
++            child: Text(
++              title,
++              maxLines: 2,
++              overflow: TextOverflow.ellipsis,
++              style: AppText.body(
++                15,
++                weight: FontWeight.w700,
++                height: 1.3,
++                color: ink,
+               ),
+             ),
+           ),
+           const SizedBox(height: 7),
+-          Padding(
+-            padding: const EdgeInsets.fromLTRB(2, 0, 2, 2),
+-            child: Row(
+-              children: [
+-                Expanded(
+-                  child: Text(
+-                    domain,
+-                    maxLines: 1,
+-                    overflow: TextOverflow.ellipsis,
+-                    style: AppText.body(
+-                      11,
+-                      weight: FontWeight.w600,
+-                      color: ink,
+-                    ),
++          Row(
++            children: [
++              Expanded(
++                child: Text(
++                  domain,
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                  style: AppText.body(
++                    12,
++                    weight: FontWeight.w600,
++                    color: t.muted,
+                   ),
+                 ),
+-                Text(number, style: AppText.cardTag(color: ink)),
+-              ],
+-            ),
++              ),
++              const SizedBox(width: 4),
++              Text(
++                number,
++                style: AppText.body(
++                  10,
++                  weight: FontWeight.w600,
++                  color: t.muted,
++                ),
++              ),
++            ],
+           ),
+         ];
+       case LinkCardState.failed:
+         return [
+-          Padding(
+-            padding: const EdgeInsets.symmetric(horizontal: 2),
+-            child: Text(
+-              title,
+-              maxLines: 2,
+-              overflow: TextOverflow.ellipsis,
+-              style: AppText.body(
+-                13,
+-                weight: FontWeight.w700,
+-                height: 1.3,
+-                color: ink,
+-              ),
++          Text(
++            title,
++            maxLines: 2,
++            overflow: TextOverflow.ellipsis,
++            style: AppText.body(
++              13,
++              weight: FontWeight.w700,
++              height: 1.3,
++              color: ink,
+             ),
+           ),
+           const SizedBox(height: 7),
+@@ -224,102 +279,15 @@ class LinkCard extends StatelessWidget {
+           const SizedBox(height: 7),
+           bar(0.6),
+           const SizedBox(height: 7),
+-          Padding(
+-            padding: const EdgeInsets.symmetric(horizontal: 2),
+-            child: Text(
+-              loadingLabel,
+-              style: AppText.body(12, weight: FontWeight.w600, color: t.muted),
+-            ),
++          Text(
++            loadingLabel,
++            style: AppText.body(12, weight: FontWeight.w600, color: t.muted),
+           ),
+         ];
+     }
+   }
+ }
+ 
+-class _TagRow extends StatelessWidget {
+-  const _TagRow({this.tag, this.kindLabel, required this.color});
+-
+-  final String? tag;
+-  final String? kindLabel;
+-  final Color color;
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    return Padding(
+-      padding: const EdgeInsets.symmetric(horizontal: 2),
+-      child: Row(
+-        children: [
+-          Expanded(
+-            child: Text(
+-              (tag ?? '').toUpperCase(),
+-              maxLines: 1,
+-              overflow: TextOverflow.ellipsis,
+-              style: AppText.cardTag(color: color),
+-            ),
+-          ),
+-          if (kindLabel != null)
+-            Container(
+-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+-              decoration: boldBox(
+-                fill: AppColors.white,
+-                outline: AppColors.ink,
+-                stroke: AppShape.strokeThin,
+-                radius: AppShape.rBadge,
+-              ),
+-              child: Text(
+-                kindLabel!,
+-                style: AppText.body(
+-                  11,
+-                  weight: FontWeight.w700,
+-                  color: AppColors.ink,
+-                ),
+-              ),
+-            ),
+-        ],
+-      ),
+-    );
+-  }
+-}
+-
+-/// Framed picture area: the link's image, or the scene when there is none.
+-class _Picture extends StatelessWidget {
+-  const _Picture({
+-    required this.height,
+-    required this.seed,
+-    required this.kind,
+-    this.imageUrl,
+-    this.imageFile,
+-  });
+-
+-  final double height;
+-  final String seed;
+-  final LinkKind kind;
+-  final String? imageUrl;
+-  final String? imageFile;
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    final scene = SceneArt(seed: seed, kind: kind);
+-    return Container(
+-      height: height,
+-      clipBehavior: Clip.antiAlias,
+-      decoration: boldBox(
+-        fill: AppColors.white,
+-        outline: AppColors.ink,
+-        radius: AppShape.rSmall,
+-      ),
+-      child: ClipRRect(
+-        borderRadius: BorderRadius.circular(AppShape.rSmall - AppShape.stroke),
+-        child: LinkPicture(
+-          fallback: scene,
+-          imageUrl: imageUrl,
+-          filePath: imageFile,
+-        ),
+-      ),
+-    );
+-  }
+-}
+-
+ class _NoPreview extends StatelessWidget {
+   const _NoPreview({required this.label});
+ 
+diff --git a/lib/core/widgets/link_tile.dart b/lib/core/widgets/link_tile.dart
+index e5a18c8..702b28c 100644
+--- a/lib/core/widgets/link_tile.dart
++++ b/lib/core/widgets/link_tile.dart
+@@ -50,7 +50,7 @@ class LinkTile extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final t = context.tokens;
+-    final frame = SceneColors.of(seed).frame;
++
+     final titleStyle = AppText.body(15, weight: FontWeight.w700, color: t.text);
+ 
+     final thumb = Container(
+@@ -58,34 +58,24 @@ class LinkTile extends StatelessWidget {
+       height: AppSizes.listThumb,
+       clipBehavior: Clip.antiAlias,
+       decoration: boldBox(
+-        fill: frame,
+-        outline: AppColors.ink,
++        fill: t.surface,
++        outline: t.outline,
+         radius: AppShape.rThumb,
+       ),
+-      child: imageUrl == null && imageFile == null
+-          ? Center(
+-              child: AppIcon(
+-                kind == LinkKind.video ? AppIcons.play : AppIcons.lines,
+-                size: 20,
+-                color: AppColors.ink,
+-              ),
+-            )
+-          : ClipRRect(
+-              borderRadius: BorderRadius.circular(
+-                AppShape.rThumb - AppShape.stroke,
+-              ),
+-              child: LinkPicture(
+-                imageUrl: imageUrl,
+-                filePath: imageFile,
+-                fallback: const SizedBox.shrink(),
+-              ),
+-            ),
++      child: ClipRRect(
++        borderRadius: BorderRadius.circular(AppShape.rThumb - AppShape.stroke),
++        child: LinkPicture(
++          imageUrl: imageUrl,
++          filePath: imageFile,
++          fallback: BookmarkCover(seed: seed, kind: kind, compact: true),
++        ),
++      ),
+     );
+ 
+     final card = BoldCard(
+       radius: AppShape.rControl,
+       stroke: selected ? AppShape.strokeHeavy : AppShape.stroke,
+-      shadow: selecting ? (selected ? AppShadows.offLg : 0) : AppShadows.offSm,
++      shadow: selecting && selected ? AppShadows.offLg : 0,
+       padding: EdgeInsets.fromLTRB(
+         8,
+         8,
+@@ -108,7 +98,7 @@ class LinkTile extends StatelessWidget {
+                 children: [
+                   Text.rich(
+                     _highlighted(title, highlight, titleStyle),
+-                    maxLines: 1,
++                    maxLines: 2,
+                     overflow: TextOverflow.ellipsis,
+                   ),
+                   const SizedBox(height: 3),
+@@ -116,7 +106,7 @@ class LinkTile extends StatelessWidget {
+                     subtitle,
+                     maxLines: 1,
+                     overflow: TextOverflow.ellipsis,
+-                    style: AppText.body(12, color: t.muted),
++                    style: AppText.body(13, color: t.muted),
+                   ),
+                 ],
+               ),
+diff --git a/lib/core/widgets/main_nav_bar.dart b/lib/core/widgets/main_nav_bar.dart
+index b2418ca..ff6b988 100644
+--- a/lib/core/widgets/main_nav_bar.dart
++++ b/lib/core/widgets/main_nav_bar.dart
+@@ -11,7 +11,7 @@ class NavItem {
+   final String label;
+ }
+ 
+-/// Bottom bar with 3 tabs. The active tab gets a 60 × 32 sun pill.
++/// Bottom bar with 3 tabs. The active tab gets a compact accent pill.
+ class MainNavBar extends StatelessWidget {
+   const MainNavBar({
+     super.key,
+@@ -29,7 +29,10 @@ class MainNavBar extends StatelessWidget {
+     final t = context.tokens;
+     final bottom = MediaQuery.paddingOf(context).bottom;
+     return Container(
+-      height: AppSizes.navHeight + bottom,
++      height:
++          AppSizes.navHeight +
++          bottom +
++          (MediaQuery.textScalerOf(context).scale(13) - 13).clamp(0, 40) * 1.5,
+       padding: EdgeInsets.only(bottom: bottom),
+       decoration: BoxDecoration(
+         color: t.isDark ? t.background : t.surface,
+@@ -87,7 +90,7 @@ class _NavButton extends StatelessWidget {
+               width: AppSizes.navPillW,
+               height: AppSizes.navPillH,
+               decoration: BoxDecoration(
+-                color: active ? AppColors.sun : Colors.transparent,
++                color: active ? t.accent : Colors.transparent,
+                 borderRadius: BorderRadius.circular(AppSizes.navPillH / 2),
+                 border: Border.all(
+                   color: active && !t.isDark ? t.outline : Colors.transparent,
+@@ -97,7 +100,7 @@ class _NavButton extends StatelessWidget {
+               child: Center(
+                 child: AppIcon(
+                   item.icon,
+-                  size: active ? 20 : 22,
++                  size: active ? 22 : 21,
+                   strokeWidth: active ? 2.4 : 2.2,
+                   color: active ? AppColors.ink : t.muted,
+                 ),
+@@ -107,8 +110,9 @@ class _NavButton extends StatelessWidget {
+             Text(
+               item.label,
+               maxLines: 1,
++              overflow: TextOverflow.ellipsis,
+               style: AppText.body(
+-                12,
++                13,
+                 weight: active ? FontWeight.w700 : FontWeight.w600,
+                 color: active ? t.text : t.muted,
+               ),
+diff --git a/lib/core/widgets/page_header.dart b/lib/core/widgets/page_header.dart
+index cba2bcd..fdb356d 100644
+--- a/lib/core/widgets/page_header.dart
++++ b/lib/core/widgets/page_header.dart
+@@ -5,17 +5,24 @@ import '../../app/theme/typography.dart';
+ /// Tab-page title row ("Your links", "Collections", "Settings") with
+ /// optional actions on the right.
+ class PageHeader extends StatelessWidget {
+-  const PageHeader({super.key, required this.title, this.actions = const []});
++  const PageHeader({
++    super.key,
++    required this.title,
++    this.actions = const [],
++    this.leading,
++  });
+ 
+   final String title;
++  final Widget? leading;
+   final List<Widget> actions;
+ 
+   @override
+   Widget build(BuildContext context) {
+     return Padding(
+-      padding: const EdgeInsets.fromLTRB(20, 20, 16, 6),
++      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+       child: Row(
+         children: [
++          if (leading != null) ...[leading!, const SizedBox(width: 10)],
+           Expanded(
+             child: Semantics(
+               header: true,
+diff --git a/lib/core/widgets/scene_art.dart b/lib/core/widgets/scene_art.dart
+index 8b64450..0107dc6 100644
+--- a/lib/core/widgets/scene_art.dart
++++ b/lib/core/widgets/scene_art.dart
+@@ -182,3 +182,136 @@ class _ScenePainter extends CustomPainter {
+   bool shouldRepaint(_ScenePainter old) =>
+       old.c.sky != c.sky || old.c.sun != c.sun || old.c.ground != c.ground;
+ }
++
++/// Original cover art for bookmarks that have no usable preview.
++class BookmarkCover extends StatelessWidget {
++  const BookmarkCover({
++    super.key,
++    required this.seed,
++    required this.kind,
++    this.compact = false,
++  });
++  final String seed;
++  final LinkKind kind;
++  final bool compact;
++
++  @override
++  Widget build(BuildContext context) {
++    final colors = SceneColors.of(seed);
++    final icon = switch (kind) {
++      LinkKind.video => AppIcons.play,
++      LinkKind.article => AppIcons.lines,
++      LinkKind.post => AppIcons.share,
++      LinkKind.other => AppIcons.link,
++    };
++    if (compact) {
++      return ColoredBox(
++        color: colors.frame,
++        child: Center(child: AppIcon(icon, size: 22, color: AppColors.ink)),
++      );
++    }
++    return ExcludeSemantics(
++      child: ClipRect(
++        child: Stack(
++          fit: StackFit.expand,
++          children: [
++            CustomPaint(
++              painter: _CoverPainter(
++                colors,
++                kind,
++                SceneColors.stableHash(seed).isEven,
++              ),
++            ),
++            Center(
++              child: Transform.rotate(
++                angle: kind == LinkKind.video ? 0 : -.13,
++                child: AppIcon(
++                  icon,
++                  size: kind == LinkKind.video ? 25 : 29,
++                  color: AppColors.ink,
++                ),
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++class _CoverPainter extends CustomPainter {
++  const _CoverPainter(this.colors, this.kind, this.flip);
++  final SceneColors colors;
++  final LinkKind kind;
++  final bool flip;
++
++  @override
++  void paint(Canvas canvas, Size size) {
++    final fill = Paint();
++    final stroke = Paint()
++      ..color = AppColors.ink
++      ..strokeWidth = AppShape.strokeThin
++      ..style = PaintingStyle.stroke
++      ..strokeCap = StrokeCap.round;
++    canvas.drawColor(colors.sky, BlendMode.srcOver);
++    canvas.translate(size.width / 2, size.height / 2);
++    final side = flip ? 1.0 : -1.0;
++    void circle(double x, double y, double radius, Color color) {
++      final center = Offset(x * side, y);
++      canvas.drawCircle(center, radius, fill..color = color);
++      canvas.drawCircle(center, radius, stroke);
++    }
++
++    void sheet(double w, double h, double r, Color color) {
++      final shape = RRect.fromRectAndRadius(
++        Rect.fromCenter(center: Offset.zero, width: w, height: h),
++        Radius.circular(r),
++      );
++      canvas.drawRRect(shape, fill..color = color);
++      canvas.drawRRect(shape, stroke);
++    }
++
++    circle(-size.width * .35, 55, size.width * .34, colors.ground);
++    circle(size.width * .42, -45, 34, colors.sun);
++    for (final point in [
++      Offset(-size.width * .32 * side, -22),
++      Offset(size.width * .32 * side, 19),
++    ]) {
++      final star = Path()
++        ..moveTo(0, -10)
++        ..quadraticBezierTo(1, 0, 8, 0)
++        ..quadraticBezierTo(1, 1, 0, 10)
++        ..quadraticBezierTo(-1, 1, -8, 0)
++        ..quadraticBezierTo(-1, 0, 0, -10)
++        ..close();
++      canvas.drawPath(star.shift(point), fill..color = AppColors.white);
++      canvas.drawPath(star.shift(point), stroke);
++    }
++    if (kind == LinkKind.video) {
++      canvas.rotate(.12 * side);
++      sheet(72, 49, 11, AppColors.ink);
++      canvas.translate(-3, -3);
++      sheet(72, 49, 11, colors.frame);
++      canvas.translate(3, 3);
++      circle(0, 0, 18, AppColors.white);
++    } else {
++      canvas.save();
++      canvas.rotate(.2);
++      canvas.translate(6, 1);
++      sheet(42, 54, 6, colors.frame);
++      canvas.restore();
++      canvas.rotate(-.13);
++      sheet(42, 54, 6, AppColors.white);
++      canvas.drawLine(const Offset(-12, 17), const Offset(3, 17), stroke);
++    }
++  }
++
++  @override
++  bool shouldRepaint(_CoverPainter old) =>
++      old.kind != kind ||
++      old.flip != flip ||
++      old.colors.frame != colors.frame ||
++      old.colors.sky != colors.sky ||
++      old.colors.sun != colors.sun ||
++      old.colors.ground != colors.ground;
++}
+diff --git a/lib/features/collections/collections_page.dart b/lib/features/collections/collections_page.dart
+index c86f096..dcd7220 100644
+--- a/lib/features/collections/collections_page.dart
++++ b/lib/features/collections/collections_page.dart
+@@ -11,6 +11,7 @@ import '../../core/widgets/app_icon.dart';
+ import '../../core/widgets/bold_button.dart';
+ import '../../core/widgets/bold_card.dart';
+ import '../../core/widgets/page_header.dart';
++import '../../core/widgets/mascot.dart';
+ import '../../l10n/app_localizations.dart';
+ import '../links/link_actions.dart';
+ import '../links/links_providers.dart';
+@@ -123,7 +124,7 @@ class CollectionsPage extends ConsumerWidget {
+   }
+ }
+ 
+-/// Wide ink tile "89 All links" with two tilted mini cards (12).
++/// Wide ink tile "89 All links" with the bookmark mascot (12).
+ class _AllLinksTile extends StatelessWidget {
+   const _AllLinksTile({required this.count, required this.onTap});
+ 
+@@ -134,14 +135,6 @@ class _AllLinksTile extends StatelessWidget {
+   Widget build(BuildContext context) {
+     final l = AppLocalizations.of(context);
+     final t = context.tokens;
+-    Widget mini(Color c, double angle) => Transform.rotate(
+-      angle: angle * 3.14159 / 180,
+-      child: Container(
+-        width: 60,
+-        height: 44,
+-        decoration: boldBox(fill: c, outline: AppColors.white, radius: 10),
+-      ),
+-    );
+     return BoldCard(
+       height: 112,
+       fill: AppColors.ink,
+@@ -152,8 +145,14 @@ class _AllLinksTile extends StatelessWidget {
+       semanticLabel: '$count ${l.allLinks}',
+       child: Stack(
+         children: [
+-          Positioned(right: 18, top: 12, child: mini(AppColors.pink, 10)),
+-          Positioned(right: 36, top: 22, child: mini(AppColors.sun, -8)),
++          Positioned(
++            right: 24,
++            bottom: -12,
++            child: Transform.rotate(
++              angle: .14,
++              child: const Mascot(MascotMood.happy, size: 88),
++            ),
++          ),
+           Positioned(
+             left: 14,
+             bottom: 12,
+@@ -182,7 +181,7 @@ class _AllLinksTile extends StatelessWidget {
+   }
+ }
+ 
+-/// 168 high collection tile: icon box, count, name, "Updated today".
++/// A color-coded folder with a separate name and date area.
+ class _Tile extends StatelessWidget {
+   const _Tile({required this.collection, this.stats});
+ 
+@@ -194,75 +193,111 @@ class _Tile extends StatelessWidget {
+     final l = AppLocalizations.of(context);
+     final count = stats?.count ?? 0;
+     final updated = stats?.updatedAt ?? collection.createdAt;
+-    return BoldCard(
+-      height: 168,
+-      fill: collection.color,
+-      radius: AppShape.rSection,
+-      shadow: AppShadows.offMd,
+-      padding: const EdgeInsets.all(14),
+-      onTap: () => context.push(Routes.collection(collection.id)),
+-      semanticLabel: '${collection.name}, ${l.linkCount(count)}',
+-      child: Column(
+-        crossAxisAlignment: CrossAxisAlignment.stretch,
+-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+-        children: [
+-          Row(
+-            crossAxisAlignment: CrossAxisAlignment.start,
+-            children: [
+-              Container(
+-                width: 46,
+-                height: 46,
+-                decoration: boldBox(
+-                  fill: AppColors.white,
+-                  outline: AppColors.ink,
+-                  radius: AppShape.rSmall,
+-                ),
+-                child: Center(
+-                  child: AppIcon(
+-                    AppIcons.collectionIcons[collection.icon] ?? AppIcons.star,
+-                    color: AppColors.ink,
+-                  ),
+-                ),
+-              ),
+-              const Spacer(),
+-              Text(
+-                '$count',
+-                style: AppText.display(34, height: 1, color: AppColors.ink),
+-              ),
+-            ],
++    final t = context.tokens;
++    return Stack(
++      children: [
++        Positioned(
++          top: 0,
++          left: 0,
++          child: Container(
++            width: 76,
++            height: 35,
++            decoration: boldBox(
++              fill: collection.color,
++              outline: t.outline,
++              radius: AppShape.rTiny,
++            ),
+           ),
+-          Column(
+-            crossAxisAlignment: CrossAxisAlignment.start,
+-            children: [
+-              Row(
+-                children: [
+-                  if (collection.pinned) ...[
+-                    const AppIcon(AppIcons.pin, size: 16, color: AppColors.ink),
+-                    const SizedBox(width: 4),
+-                  ],
+-                  Expanded(
+-                    child: Text(
+-                      collection.name,
+-                      maxLines: 1,
+-                      overflow: TextOverflow.ellipsis,
+-                      style: AppText.display(20, color: AppColors.ink),
++        ),
++        Padding(
++          padding: const EdgeInsets.only(top: 12),
++          child: BoldCard(
++            fill: t.surface,
++            radius: AppShape.rControl,
++            shadow: AppShadows.offSm,
++            clip: true,
++            onTap: () => context.push(Routes.collection(collection.id)),
++            semanticLabel: '${collection.name}, ${l.linkCount(count)}',
++            child: Column(
++              crossAxisAlignment: CrossAxisAlignment.stretch,
++              children: [
++                Container(
++                  padding: const EdgeInsets.symmetric(
++                    horizontal: 14,
++                    vertical: 12,
++                  ),
++                  decoration: BoxDecoration(
++                    color: collection.color,
++                    border: Border(
++                      bottom: BorderSide(
++                        color: t.outline,
++                        width: AppShape.strokeThin,
++                      ),
+                     ),
+                   ),
+-                ],
+-              ),
+-              const SizedBox(height: 2),
+-              Text(
+-                l.updatedWhen(relativeDay(context, updated)),
+-                style: AppText.body(
+-                  12,
+-                  weight: FontWeight.w600,
+-                  color: AppColors.ink,
++                  child: Row(
++                    children: [
++                      AppIcon(
++                        AppIcons.collectionIcons[collection.icon] ??
++                            AppIcons.star,
++                        size: 28,
++                        color: AppColors.ink,
++                      ),
++                      const SizedBox(width: 8),
++                      Expanded(
++                        child: Text(
++                          '$count',
++                          maxLines: 1,
++                          overflow: TextOverflow.ellipsis,
++                          textAlign: TextAlign.end,
++                          style: AppText.display(
++                            28,
++                            height: 1.1,
++                            color: AppColors.ink,
++                          ),
++                        ),
++                      ),
++                    ],
++                  ),
+                 ),
+-              ),
+-            ],
++                Padding(
++                  padding: const EdgeInsets.all(12),
++                  child: Column(
++                    crossAxisAlignment: CrossAxisAlignment.start,
++                    children: [
++                      Row(
++                        children: [
++                          if (collection.pinned) ...[
++                            AppIcon(AppIcons.pin, size: 16, color: t.text),
++                            const SizedBox(width: 4),
++                          ],
++                          Expanded(
++                            child: Text(
++                              collection.name,
++                              maxLines: 1,
++                              overflow: TextOverflow.ellipsis,
++                              style: AppText.display(18, color: t.text),
++                            ),
++                          ),
++                        ],
++                      ),
++                      const SizedBox(height: 2),
++                      Text(
++                        l.updatedWhen(relativeDay(context, updated)),
++                        style: AppText.body(
++                          12,
++                          weight: FontWeight.w600,
++                          color: t.text,
++                        ),
++                      ),
++                    ],
++                  ),
++                ),
++              ],
++            ),
+           ),
+-        ],
+-      ),
++        ),
++      ],
+     );
+   }
+ }
+diff --git a/lib/features/links/home_page.dart b/lib/features/links/home_page.dart
+index d86178a..792b027 100644
+--- a/lib/features/links/home_page.dart
++++ b/lib/features/links/home_page.dart
+@@ -58,21 +58,16 @@ class HomePage extends ConsumerWidget {
+       });
+     }
+ 
+-    Widget body;
+-    if (total == 0) {
+-      body = const _EmptyState();
+-    } else {
+-      body = items.isEmpty && links.hasValue
+-          ? _NoLinksHere(text: l.emptyCollection)
+-          : isGrid
+-          ? _LinkGrid(links: items, collections: collections)
+-          : _LinkList(links: items, collections: collections);
+-    }
+-
+     if (total == 0) {
+       return const SafeArea(bottom: false, child: _EmptyState());
+     }
+ 
++    final body = items.isEmpty && links.hasValue
++        ? _NoLinksHere(text: l.emptyCollection)
++        : isGrid
++        ? _LinkGrid(links: items, collections: collections)
++        : _LinkList(links: items, collections: collections);
++
+     return PopScope(
+       canPop: !selecting,
+       onPopInvokedWithResult: (didPop, _) {
+@@ -91,6 +86,7 @@ class HomePage extends ConsumerWidget {
+                 ] else ...[
+                   PageHeader(
+                     title: l.homeTitle,
++                    leading: const Mascot(MascotMood.wink, size: 32),
+                     actions: [
+                       IconBox(
+                         icon: AppIcons.sort,
+@@ -101,32 +97,32 @@ class HomePage extends ConsumerWidget {
+                         icon: isGrid ? AppIcons.list : AppIcons.grid,
+                         iconSize: isGrid ? 22 : 20,
+                         tooltip: isGrid ? l.switchToList : l.switchToGrid,
+-                        kind: IconBoxKind.sun,
++
+                         onPressed: ref
+                             .read(homeViewModeProvider.notifier)
+                             .toggle,
+                       ),
+                     ],
+                   ),
+-                  // The list view (02) has no search bar.
+-                  if (isGrid)
+-                    Padding(
+-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+-                      child: BoldSearchField(
+-                        hint: l.searchHint,
+-                        clearLabel: l.clearSearch,
+-                        readOnly: true,
+-                        onTap: () => context.push(Routes.search),
+-                      ),
++
++                  Padding(
++                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
++                    child: BoldSearchField(
++                      hint: l.searchHint,
++                      clearLabel: l.clearSearch,
++                      readOnly: true,
++                      onTap: () => context.push(Routes.search),
+                     ),
+-                  _CollectionChips(
+-                    collections: collections,
+-                    selected: filter,
+-                    allLabel: l.chipAll,
+-                    onSelect: ref
+-                        .read(homeCollectionFilterProvider.notifier)
+-                        .select,
+                   ),
++                  if (collections.isNotEmpty || filter != null)
++                    _CollectionChips(
++                      collections: collections,
++                      selected: filter,
++                      allLabel: l.chipAll,
++                      onSelect: ref
++                          .read(homeCollectionFilterProvider.notifier)
++                          .select,
++                    ),
+                 ],
+                 Expanded(
+                   child: AnimatedSwitcher(
+@@ -194,6 +190,7 @@ class _CollectionChips extends StatelessWidget {
+             BoldChip(
+               label: c.name,
+               color: c.color,
++              dotOnly: true,
+               selected: selected == c.id,
+               onTap: () => onSelect(c.id),
+             ),
+@@ -240,7 +237,12 @@ class _LinkGrid extends ConsumerWidget with _LinkViewHelpers {
+   @override
+   Widget build(BuildContext context, WidgetRef ref) {
+     final l = AppLocalizations.of(context);
+-    final rows = (links.length / 2).ceil();
++    final width = MediaQuery.sizeOf(context).width;
++    final columns = (width / (MediaQuery.textScalerOf(context).scale(15) * 11))
++        .floor()
++        .clamp(1, 4);
++    final rows = (links.length / columns).ceil();
++    final byId = {for (final c in collections) c.id: c};
+     final selected = ref.watch(selectionProvider);
+     final selecting = selected.isNotEmpty;
+     final sel = ref.read(selectionProvider.notifier);
+@@ -251,7 +253,8 @@ class _LinkGrid extends ConsumerWidget with _LinkViewHelpers {
+       title: link.displayTitle,
+       domain: link.domain,
+       number: l.linkNumber(link.id.toString().padLeft(3, '0')),
+-      collectionTag: collectionName(link),
++      collectionTag: byId[link.collectionId]?.name,
++      collectionColor: byId[link.collectionId]?.color,
+       kindLabel: kindLabel(l, link.kind),
+       kind: link.kind,
+       imageUrl: link.imageUrl,
+@@ -278,16 +281,20 @@ class _LinkGrid extends ConsumerWidget with _LinkViewHelpers {
+       itemCount: rows,
+       separatorBuilder: (_, _) => const SizedBox(height: AppSizes.gridGap),
+       itemBuilder: (context, row) {
+-        final a = links[row * 2];
+-        final b = row * 2 + 1 < links.length ? links[row * 2 + 1] : null;
+-        // Cards in a row share the same height, like the CSS grid.
++        final start = row * columns;
++        if (columns == 1) return card(links[start]);
+         return IntrinsicHeight(
+           child: Row(
+             crossAxisAlignment: CrossAxisAlignment.stretch,
+             children: [
+-              Expanded(child: card(a)),
+-              const SizedBox(width: AppSizes.gridGap),
+-              Expanded(child: b == null ? const SizedBox() : card(b)),
++              for (var i = 0; i < columns; i++) ...[
++                if (i > 0) const SizedBox(width: AppSizes.gridGap),
++                Expanded(
++                  child: start + i < links.length
++                      ? card(links[start + i])
++                      : const SizedBox(),
++                ),
++              ],
+             ],
+           ),
+         );
+diff --git a/lib/features/settings/settings_page.dart b/lib/features/settings/settings_page.dart
+index ac62022..2f1ae48 100644
+--- a/lib/features/settings/settings_page.dart
++++ b/lib/features/settings/settings_page.dart
+@@ -37,21 +37,33 @@ class SettingsPage extends ConsumerWidget {
+       l.colorPink,
+     ];
+ 
+-    Widget section(String title, List<Widget> children, {double gap = 10}) =>
+-        BoldCard(
+-          radius: AppShape.rSection,
+-          padding: const EdgeInsets.all(14),
+-          child: Column(
+-            crossAxisAlignment: CrossAxisAlignment.stretch,
+-            children: [
+-              Semantics(
+-                header: true,
+-                child: Text(title, style: AppText.display(17, color: t.text)),
+-              ),
+-              for (final c in children) ...[SizedBox(height: gap), c],
+-            ],
++    Widget section(
++      AppIconData icon,
++      String title,
++      List<Widget> children, {
++      double gap = 10,
++    }) => BoldCard(
++      radius: AppShape.rSection,
++      padding: const EdgeInsets.all(14),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: [
++          Semantics(
++            header: true,
++            child: Row(
++              children: [
++                AppIcon(icon, size: 21, color: t.text),
++                const SizedBox(width: 9),
++                Expanded(
++                  child: Text(title, style: AppText.display(19, color: t.text)),
++                ),
++              ],
++            ),
+           ),
+-        );
++          for (final c in children) ...[SizedBox(height: gap), c],
++        ],
++      ),
++    );
+ 
+     Widget switchRow(
+       String title,
+@@ -74,7 +86,7 @@ class SettingsPage extends ConsumerWidget {
+                     color: t.text,
+                   ),
+                 ),
+-                Text(hint, style: AppText.body(12, color: t.muted)),
++                Text(hint, style: AppText.body(13, color: t.muted)),
+               ],
+             ),
+           ),
+@@ -97,7 +109,7 @@ class SettingsPage extends ConsumerWidget {
+             child: ListView(
+               padding: const EdgeInsets.fromLTRB(16, 12, 18, 32),
+               children: [
+-                section(l.tapActionLabel, [
++                section(AppIcons.link, l.tapActionLabel, [
+                   SegmentedPicker<TapAction>(
+                     label: l.tapActionLabel,
+                     value: tap,
+@@ -110,7 +122,7 @@ class SettingsPage extends ConsumerWidget {
+                   ),
+                 ]),
+                 const SizedBox(height: 14),
+-                section(l.lookAndFeel, gap: 12, [
++                section(AppIcons.palette, l.lookAndFeel, gap: 12, [
+                   SegmentedPicker<ThemeMode>(
+                     label: l.lookAndFeel,
+                     value: theme.mode,
+@@ -247,10 +259,11 @@ class _RowCard extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
++    final t = context.tokens;
+     return BoldCard(
+-      fill: fill,
++      fill: t.surface,
+       radius: AppShape.rSection,
+-      shadow: AppShadows.offMd,
++      shadow: AppShadows.offSm,
+       padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+       onTap: onTap,
+       semanticLabel: '$title. $subtitle',
+@@ -260,7 +273,7 @@ class _RowCard extends StatelessWidget {
+             width: AppSizes.iconBox,
+             height: AppSizes.iconBox,
+             decoration: boldBox(
+-              fill: AppColors.white,
++              fill: fill,
+               outline: AppColors.ink,
+               radius: AppShape.rSmall,
+             ),
+@@ -275,26 +288,22 @@ class _RowCard extends StatelessWidget {
+                   title,
+                   style: AppText.body(
+                     16,
+-                    weight: FontWeight.w800,
+-                    color: AppColors.ink,
++                    weight: FontWeight.w700,
++                    color: t.text,
+                   ),
+                 ),
+                 Text(
+                   subtitle,
+                   style: AppText.body(
+                     12,
+-                    weight: FontWeight.w600,
+-                    color: AppColors.ink,
++                    weight: FontWeight.w500,
++                    color: t.muted,
+                   ),
+                 ),
+               ],
+             ),
+           ),
+-          const AppIcon(
+-            AppIcons.chevronRight,
+-            strokeWidth: 2.8,
+-            color: AppColors.ink,
+-          ),
++          AppIcon(AppIcons.chevronRight, strokeWidth: 2.5, color: t.text),
+         ],
+       ),
+     );

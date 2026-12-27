@@ -147,17 +147,21 @@ Card frame color: one of pink / sky / sun / peach / mint / grape, also by hash.
 
 ## 6. Mascot
 
-Original bookmark-shaped character. SVGs in `assets/mascot/`, drawn with `flutter_svg`,
-wrapped in `ExcludeSemantics` (decoration only).
+Clipi uses transparent WebP illustrations in `assets/mascot/clipi/`.
+They are decorative and excluded from screen readers. Keep the original
+colors and aspect ratios in light and dark mode.
 
-| File | Mood | Used on screens |
-| --- | --- | --- |
-| `happy.svg` | Happy | 05, 16, 02 (clipboard), 24 |
-| `surprised.svg` | Surprised | 07 duplicate |
-| `sad.svg` | Sad | 11 delete dialog |
-| `confused.svg` | Confused | 23 no results |
-| `sleepy.svg` | Sleepy | 18 privacy |
-| `cheer.svg` | Cheering | 22 saved, 14 backup |
+| Asset | Use |
+| --- | --- |
+| happy | Welcome and sharing guide |
+| hug | Empty library and clipboard |
+| cheer | Saved confirmation |
+| surprised | Duplicate link |
+| confused | No search results or missing link |
+| backup | Backup and restore |
+| sad | Delete confirmation |
+| sleepy | Privacy and coming soon |
+| wink | About |
 
 ---
 
@@ -282,7 +286,7 @@ flutter:
         - asset: assets/fonts/HindSiliguri-Bold.ttf
           weight: 700
   assets:
-    - assets/mascot/
+    - assets/mascot/clipi/
     - assets/icon/
 ```
 

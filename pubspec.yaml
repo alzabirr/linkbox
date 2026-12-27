@@ -72,7 +72,7 @@ flutter:
   generate: true
 
   assets:
-    - assets/mascot/
+    - assets/mascot/clipi/
     - assets/icon/
     - assets/fonts/OFL-BricolageGrotesque.txt
     - assets/fonts/OFL-Outfit.txt

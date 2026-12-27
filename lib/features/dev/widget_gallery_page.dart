@@ -399,11 +399,7 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
                 BoldCard(
                   fill: AppColors.sun,
                   padding: const EdgeInsets.all(8),
-                  child: const Mascot(
-                    MascotMood.happy,
-                    size: 46,
-                    bodyColor: AppColors.white,
-                  ),
+                  child: const Mascot(MascotMood.hug, size: 46),
                 ),
               ],
             ),

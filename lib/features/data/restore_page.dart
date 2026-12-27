@@ -7,6 +7,7 @@ import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/bold_button.dart';
 import '../../core/widgets/bold_card.dart';
 import '../../core/widgets/icon_box.dart';
+import '../../core/widgets/mascot.dart';
 import '../../l10n/app_localizations.dart';
 import '../links/delete_dialog.dart';
 import 'data_controller.dart';
@@ -309,13 +310,16 @@ class _RestorePageState extends ConsumerState<RestorePage> with ToastHost {
                         onPressed: () => Navigator.of(context).maybePop(),
                       ),
                       const SizedBox(width: 12),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l.restore,
-                          style: AppText.display(26, color: t.text),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            l.restore,
+                            style: AppText.display(26, color: t.text),
+                          ),
                         ),
                       ),
+                      const Mascot(MascotMood.backup, size: 48),
                     ],
                   ),
                 ),

@@ -155,7 +155,7 @@ class _DataPageState extends ConsumerState<DataPage> with ToastHost {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 18, 100),
                     children: [
-                      // Backup (mint, with the cheering mascot). A colored
+                      // Backup (mint, with the folder mascot). A colored
                       // card keeps light-mode buttons, also in dark mode.
                       Theme(
                         data: AppTheme.light(t.accent),
@@ -171,11 +171,7 @@ class _DataPageState extends ConsumerState<DataPage> with ToastHost {
                               const Positioned(
                                 right: -4,
                                 top: -6,
-                                child: Mascot(
-                                  MascotMood.cheer,
-                                  size: 74,
-                                  bodyColor: AppColors.sun,
-                                ),
+                                child: Mascot(MascotMood.backup, size: 74),
                               ),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,

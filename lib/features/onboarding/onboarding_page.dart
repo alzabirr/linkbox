@@ -421,11 +421,7 @@ class _WelcomeArt extends StatelessWidget {
             ),
           ),
         ),
-        const Positioned(
-          left: 85,
-          top: 150,
-          child: BlinkingMascot(size: 220, bodyColor: AppColors.white),
-        ),
+        const Positioned(left: 85, top: 192, child: BlinkingMascot(size: 220)),
       ],
     );
   }
@@ -449,13 +445,7 @@ class _ShareArt extends StatelessWidget {
               border: Border.all(color: AppColors.ink, width: 3),
               boxShadow: AppShadows.hard(AppShadows.offSm, AppColors.ink),
             ),
-            child: const Center(
-              child: Mascot(
-                MascotMood.happy,
-                size: 26,
-                bodyColor: AppColors.white,
-              ),
-            ),
+            child: const Center(child: Mascot(MascotMood.happy, size: 26)),
           )
         : Container(
             width: 52,

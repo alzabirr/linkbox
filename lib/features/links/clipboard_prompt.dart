@@ -114,11 +114,7 @@ class _Prompt extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Mascot(
-                    MascotMood.happy,
-                    size: 46,
-                    bodyColor: AppColors.white,
-                  ),
+                  const Mascot(MascotMood.hug, size: 46),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

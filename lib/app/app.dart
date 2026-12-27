@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/links/links_providers.dart';
 import '../features/settings/theme_settings.dart';
 import '../l10n/app_localizations.dart';
+import 'launch_reveal.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -40,7 +41,7 @@ class LinkboxApp extends ConsumerWidget {
                 : SystemUiOverlayStyle.dark.copyWith(
                     statusBarColor: Colors.transparent,
                   ),
-            child: child!,
+            child: LaunchReveal(child: child!),
           ),
         );
       },

@@ -7,7 +7,7 @@ import '../../app/theme/typography.dart';
 import '../../core/services/link_opener.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/bold_card.dart';
-import '../../core/widgets/bold_sheet.dart';
+import 'privacy_policy.dart';
 import '../../core/widgets/icon_box.dart';
 import '../../core/widgets/mascot.dart';
 import '../../l10n/app_localizations.dart';
@@ -47,21 +47,7 @@ class AboutPage extends StatelessWidget {
         AppColors.mint,
         l.privacyPolicy,
         l.privacySub,
-        () {
-          showBoldSheet<void>(
-            context,
-            builder: (context) => BoldSheet(
-              title: l.privacyPolicy,
-              closeLabel: l.close,
-              child: SingleChildScrollView(
-                child: Text(
-                  l.privacyBody,
-                  style: AppText.body(15, height: 1.5, color: t.text),
-                ),
-              ),
-            ),
-          );
-        },
+        () => openPrivacyPolicy(context),
       ),
       (
         AppIcons.mail,
@@ -69,7 +55,7 @@ class AboutPage extends StatelessWidget {
         l.sendFeedback,
         l.feedbackSub,
         () {
-          openLink('mailto:${AppInfo.feedbackEmail}?subject=Linkly');
+          openLink('mailto:${AppInfo.feedbackEmail}?subject=Clipi');
         },
       ),
       (

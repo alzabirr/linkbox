@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linkbox/core/providers.dart';
+import 'package:linkbox/share_main.dart';
 import 'package:linkbox/features/links/clipboard_prompt_controller.dart';
 import 'package:linkbox/features/share/share_controller.dart';
 
@@ -60,6 +61,16 @@ void main() {
       expect(c.read(shareControllerProvider), isA<ShareSaved>());
       final all = await c.read(linkRepositoryProvider).watchLinks().first;
       expect(all, hasLength(2));
+
+      // Sharing again after "Save a copy" must not throw on multiple matches.
+      c.invalidate(shareControllerProvider);
+      final again = await runShare(c);
+      expect(again, isA<ShareDuplicate>());
+      expect((again as ShareDuplicate).existing.id, all.first.id);
+      expect(
+        await c.read(linkRepositoryProvider).watchLinks().first,
+        hasLength(2),
+      );
     });
 
     test('text without a link', () async {
@@ -67,6 +78,34 @@ void main() {
       c = ProviderContainer(overrides: overrides);
       expect(await runShare(c), isA<ShareNoLink>());
     });
+  });
+
+  testWidgets('already saved before mount shows confirmation and closes once', (
+    tester,
+  ) async {
+    var closes = 0;
+    var reads = 0;
+    messenger.setMockMethodCallHandler(share, (call) async {
+      if (call.method == 'getShared') {
+        reads++;
+        return {'text': 'https://example.com/fast'};
+      }
+      if (call.method == 'close') closes++;
+      return null;
+    });
+    final c = ProviderContainer(overrides: await testOverrides());
+    addTearDown(c.dispose);
+    final result = await tester.runAsync(() => runShare(c));
+    expect(result, isA<ShareSaved>());
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: c, child: const ShareApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Saved!'), findsOneWidget);
+    expect(closes, 0);
+    await tester.pump(const Duration(seconds: 4));
+    expect(closes, 1);
+    expect(reads, 1);
   });
 
   group('clipboard prompt', () {

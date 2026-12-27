@@ -61,12 +61,11 @@ class ShareController extends _$ShareController {
       state = const ShareNoLink();
       return;
     }
-    final existing = await _repo.findByUrl(url);
-    if (existing != null) {
-      state = ShareDuplicate(existing, url, shared.subject);
-      return;
+    try {
+      await _save(url, shared.subject, allowDuplicate: false);
+    } on DuplicateLinkException catch (e) {
+      state = ShareDuplicate(e.existing, url, shared.subject);
     }
-    await _save(url, shared.subject, allowDuplicate: false);
   }
 
   Future<void> _save(

@@ -16,7 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFavorite => 'Remove from favorites';
 
   @override
-  String get appTitle => 'Linkly';
+  String get appTitle => 'Clipi';
 
   @override
   String get navLinks => 'Links';
@@ -775,7 +775,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastBackupNever => 'No backup yet';
 
   @override
-  String get downloadFolder => 'Download/Linkly';
+  String get downloadFolder => 'Download/Clipi';
 
   @override
   String get backupTitle => 'Backup';
@@ -828,11 +828,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Backup didn’t finish. Free up some space on your phone and try again.';
 
   @override
-  String get backupDone => 'Backup saved to Download/Linkly';
+  String get backupDone => 'Backup saved to Download/Clipi';
 
   @override
   String exportDone(String name) {
-    return 'Saved to Download/Linkly/$name';
+    return 'Saved to Download/Clipi/$name';
   }
 
   @override
@@ -900,7 +900,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreError =>
-      'That isn’t a Linkly backup. Pick a linkly-backup file (.json).';
+      'That isn’t a Clipi backup. Pick a clipi-backup file (.json).';
 
   @override
   String restoreDone(int imported, int skipped) {
@@ -976,11 +976,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy policy';
 
   @override
-  String get privacySub => 'What we collect: nothing';
+  String get privacySub => 'Open on bluesamurai.app';
 
   @override
   String get privacyBody =>
-      'Linkly has no account, no ads and no tracking. Your links, collections and settings are stored only on this phone. The app uses the internet for one thing: to fetch the title, summary and picture of the links you save. Backups are files on your phone that only you can move or share.';
+      'Clipi has no account, no ads and no tracking. Your links, collections and settings are stored only on this phone. The app uses the internet for one thing: to fetch the title, summary and picture of the links you save. Backups are files on your phone that only you can move or share.';
 
   @override
   String get sendFeedback => 'Send feedback';

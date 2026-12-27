@@ -79,7 +79,7 @@ class MainActivity : FlutterActivity() {
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
             put(MediaStore.Downloads.MIME_TYPE, if (name.endsWith(".json")) "application/json" else "text/html")
-            put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Linkly")
+            put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Clipi")
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = checkNotNull(contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
@@ -97,7 +97,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun saveLegacy(name: String, text: String): String {
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Linkly")
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Clipi")
         check(dir.mkdirs() || dir.isDirectory)
         var file = File(dir, name)
         var index = 1
@@ -114,7 +114,7 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Backups in Download/Linkly (or the old Download/Linkbox) that this install of the app wrote.
+     * Backups in Download/Clipi (or the old Download/Linkbox) that this install of the app wrote.
      * (After a reinstall Android hides older files; the user picks them.)
      */
     private fun listBackups(): List<Map<String, Any>> {
@@ -126,15 +126,15 @@ class MainActivity : FlutterActivity() {
             MediaStore.Downloads.SIZE,
             MediaStore.Downloads.DATE_MODIFIED,
         )
-        // Also finds backups made before the app was renamed from Linkbox.
-        val where = "(${MediaStore.Downloads.RELATIVE_PATH} LIKE ? OR " +
-            "${MediaStore.Downloads.RELATIVE_PATH} LIKE ?) AND " +
-            "(${MediaStore.Downloads.DISPLAY_NAME} LIKE ? OR " +
-            "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?)"
-        val args = arrayOf(
-            "Download/Linkly%", "Download/Linkbox%",
-            "linkly-backup-%.json", "linkbox-backup-%.json",
-        )
+        // Include backups saved under both earlier app names.
+        val names = listOf("Clipi", "Linkly", "Linkbox")
+        val where = names.joinToString(" OR ") {
+            "(${MediaStore.Downloads.RELATIVE_PATH} LIKE ? AND " +
+                "${MediaStore.Downloads.DISPLAY_NAME} LIKE ?)"
+        }
+        val args = names.flatMap {
+            listOf("Download/$it%", "${it.lowercase()}-backup-%.json")
+        }.toTypedArray()
         val out = mutableListOf<Map<String, Any>>()
         contentResolver.query(
             collection, projection, where, args,

@@ -147,7 +147,7 @@ class UndoDelete extends _$UndoDelete {
 /// Total number of saved links (for the empty state).
 @riverpod
 Stream<int> linkCount(Ref ref) =>
-    ref.watch(linkRepositoryProvider).watchLinks().map((links) => links.length);
+    ref.watch(linkRepositoryProvider).watchLinkCount();
 
 /// Runs once at start: remove links deleted last time (Undo has expired)
 /// and finish previews that were left pending.

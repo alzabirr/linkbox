@@ -19,8 +19,8 @@ a{color:#141414}a:hover{color:#000000}
   <header style="display: flex; align-items: center; gap: 28px; padding: 28px 32px; background: #FFD23F; border: 3px solid #141414; border-radius: 28px; box-shadow: 6px 6px 0 #141414">
     <svg width="96" height="108" viewBox="0 0 64 72" aria-hidden="true"><path d="M10 6h44a4 4 0 0 1 4 4v56L32 52 6 66V10a4 4 0 0 1 4-4z" fill="#FFFFFF" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="26" r="7" fill="#FFFFFF" stroke="#141414" stroke-width="2.5"/><circle cx="26" cy="27" r="3" fill="#141414"/><circle cx="40" cy="26" r="7" fill="#FFFFFF" stroke="#141414" stroke-width="2.5"/><circle cx="42" cy="27" r="3" fill="#141414"/><path d="M26 38q6 6 12 0" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="37" r="3" fill="#FF8FB8"/><circle cx="48" cy="37" r="3" fill="#FF8FB8"/></svg>
     <div style="display: flex; flex-direction: column; gap: 6px">
-      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 56px; font-weight: 800; letter-spacing: -1.5px; line-height: 1">Linkbox · Flutter handoff</h1>
-      <p style="margin: 0; font-size: 18px; font-weight: 500">Bold flat style: 2.5 px ink outlines, bright fills, hard offset shadows. Material 3 under the hood, custom ThemeData on top. “Linkbox” is a placeholder name.</p>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 56px; font-weight: 800; letter-spacing: -1.5px; line-height: 1">Clipi · Flutter handoff</h1>
+      <p style="margin: 0; font-size: 18px; font-weight: 500">Bold flat style: 2.5 px ink outlines, bright fills, hard offset shadows. Material 3 under the hood, custom ThemeData on top. The app is called Clipi.</p>
     </div>
   </header>
 
@@ -182,7 +182,7 @@ class Component extends DCLogic {
       { el: 'LinkCard', state: 'No image', behaviour: 'Generated flat scene (sky/sun/hill) using the card’s colour set' },
       { el: 'Add link', state: 'Fetching', behaviour: 'Preview box shows spinner + “Getting the preview…”; Save stays enabled' },
       { el: 'Add link', state: 'Invalid URL', behaviour: 'Field border danger, message under the field, Save disabled' },
-      { el: 'Share intent', state: 'New link', behaviour: 'Saves instantly, toast “Saved to Linkbox” with Change collection' },
+      { el: 'Share intent', state: 'New link', behaviour: 'Saves instantly, toast “Saved to Clipi” with Change collection' },
       { el: 'Share intent', state: 'Duplicate', behaviour: 'Sheet: You already saved this one → Open saved link / Save a copy' },
       { el: 'Clipboard', state: 'URL detected on resume', behaviour: 'Prompt once per copied URL; never for links already saved' },
       { el: 'Tap action', state: 'Setting', behaviour: 'Quick look (default) · Open site · Copy link (toast “Link copied”)' }
@@ -192,7 +192,7 @@ class Component extends DCLogic {
       { where: 'Search placeholder', text: 'Search by name or link' },
       { where: 'No search results', text: 'No links match “{query}”. Try a shorter word or search the link itself.' },
       { where: 'Clipboard prompt', text: 'Save the link you copied?  [Not now] [Save link]' },
-      { where: 'Saved toast', text: 'Saved to Linkbox  [Change collection]' },
+      { where: 'Saved toast', text: 'Saved to Clipi  [Change collection]' },
       { where: 'Duplicate', text: 'You already saved this one · Saved on {date} in {collection}  [Save a copy] [Open saved link]' },
       { where: 'Preview failed', text: 'Couldn’t get a preview. Your link is saved, and you can add a title yourself.' },
       { where: 'Offline', text: 'You’re offline. We saved the link and will get the preview when you’re back online.' },

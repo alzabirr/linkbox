@@ -14,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/data_controller.dart';
 import '../links/link_actions.dart';
 import 'accent_swatch.dart';
+import 'privacy_policy.dart';
 import 'theme_settings.dart';
 
 /// Settings tab (13).
@@ -211,6 +212,14 @@ class SettingsPage extends ConsumerWidget {
                       ? l.lastBackupNever
                       : l.lastBackup(relativeDay(context, last)),
                   onTap: () => context.push(Routes.data),
+                ),
+                const SizedBox(height: 14),
+                _RowCard(
+                  icon: AppIcons.shield,
+                  fill: AppColors.mint,
+                  title: l.privacyPolicy,
+                  subtitle: l.privacySub,
+                  onTap: () => openPrivacyPolicy(context),
                 ),
                 const SizedBox(height: 14),
                 _RowCard(

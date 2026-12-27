@@ -1,0 +1,15 @@
+Status: ok
+LaunchState: HOT
+TotalTime: 73
+Status: ok
+LaunchState: HOT
+TotalTime: 72
+Status: ok
+LaunchState: HOT
+TotalTime: 93
+Status: ok
+LaunchState: HOT
+TotalTime: 68
+Status: ok
+LaunchState: HOT
+TotalTime: 74

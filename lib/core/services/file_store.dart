@@ -1,7 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 
-/// A backup file in Download/Linkly.
+/// A backup file in Download/Clipi.
 class BackupFileInfo {
   const BackupFileInfo({
     required this.uri,
@@ -23,7 +23,7 @@ class FileStoreException implements Exception {
   const FileStoreException();
 }
 
-/// Download/Linkly files (MediaStore: no storage permission on Android 10+)
+/// Download/Clipi files (MediaStore: no storage permission on Android 10+)
 /// and the system file picker.
 class FileStore {
   FileStore();

@@ -1,0 +1,15 @@
+Status: ok
+LaunchState: WARM
+TotalTime: 247
+Status: ok
+LaunchState: WARM
+TotalTime: 250
+Status: ok
+LaunchState: WARM
+TotalTime: 191
+Status: ok
+LaunchState: WARM
+TotalTime: 199
+Status: ok
+LaunchState: WARM
+TotalTime: 254

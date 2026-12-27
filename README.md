@@ -1,4 +1,4 @@
-# Linkly
+# Clipi
 
 Offline-first Android bookmark manager. The package and database retain the original Linkbox name.
 

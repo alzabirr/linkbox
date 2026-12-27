@@ -102,7 +102,7 @@ class BackupFormat {
     return const JsonEncoder.withIndent('  ').convert(map);
   }
 
-  /// Throws [FormatException] if this is not a Linkly backup.
+  /// Throws [FormatException] if this is not a Clipi backup.
   static BackupData fromJson(String text) {
     final Object? root;
     try {
@@ -111,7 +111,7 @@ class BackupFormat {
       throw const FormatException('Not JSON');
     }
     if (root is! Map<String, dynamic> || root['app'] != 'linkbox') {
-      throw const FormatException('Not a Linkly backup');
+      throw const FormatException('Not a Clipi backup');
     }
     final v = root['version'];
     if (v is! int || v > version) {

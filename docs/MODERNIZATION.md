@@ -1,4 +1,4 @@
-# Linkly modernization · 27 December 2026
+# Clipi modernization · 27 December 2026
 
 ## Outcome
 

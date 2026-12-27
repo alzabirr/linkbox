@@ -1,0 +1,50 @@
+LaunchState: COLD
+TotalTime: 821
+PERF original true
+PERF raster 167
+PERF content 250
+LaunchState: COLD
+TotalTime: 771
+PERF original false
+PERF raster 152
+PERF content 263
+LaunchState: COLD
+TotalTime: 819
+PERF original true
+PERF raster 174
+PERF content 257
+LaunchState: COLD
+TotalTime: 810
+PERF original false
+PERF raster 182
+PERF content 256
+LaunchState: COLD
+TotalTime: 841
+PERF original true
+PERF raster 199
+PERF content 342
+LaunchState: COLD
+TotalTime: 762
+PERF original false
+PERF raster 154
+PERF content 246
+LaunchState: COLD
+TotalTime: 780
+PERF original true
+PERF raster 175
+PERF content 257
+LaunchState: COLD
+TotalTime: 755
+PERF original false
+PERF raster 160
+PERF content 269
+LaunchState: COLD
+TotalTime: 764
+PERF original true
+PERF raster 156
+PERF content 245
+LaunchState: COLD
+TotalTime: 801
+PERF original false
+PERF raster 169
+PERF content 231

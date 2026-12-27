@@ -46,12 +46,12 @@ class DataActions {
   static String _stamp() =>
       DateFormat('yyyy-MM-dd-HHmm').format(DateTime.now());
 
-  /// Writes linkly-backup-YYYY-MM-DD-HHmm.json to Download/Linkly.
+  /// Writes clipi-backup-YYYY-MM-DD-HHmm.json to Download/Clipi.
   /// Throws [FileStoreException].
   Future<String> backupNow() async {
     final json = BackupFormat.toJson(await _data.exportAll());
     final name = await _files.saveToDownloads(
-      'linkly-backup-${_stamp()}.json',
+      'clipi-backup-${_stamp()}.json',
       json,
     );
     ref.read(lastBackupProvider.notifier).set(DateTime.now());
@@ -59,12 +59,12 @@ class DataActions {
   }
 
   Future<String> exportHtml() async => _files.saveToDownloads(
-    'linkly-export-${_stamp()}.html',
+    'clipi-export-${_stamp()}.html',
     BackupFormat.toBookmarkHtml(await _data.exportAll()),
   );
 
   Future<String> exportJson() async => _files.saveToDownloads(
-    'linkly-export-${_stamp()}.json',
+    'clipi-export-${_stamp()}.json',
     BackupFormat.toJson(await _data.exportAll()),
   );
 
@@ -76,7 +76,7 @@ class DataActions {
     return _data.import(BackupFormat.fromBookmarkHtml(text));
   }
 
-  /// Backups in Download/Linkly, newest first; unreadable ones are skipped.
+  /// Backups in Download/Clipi, newest first; unreadable ones are skipped.
   Future<List<BackupChoice>> listBackups() async {
     final out = <BackupChoice>[];
     for (final f in await _files.listBackups()) {

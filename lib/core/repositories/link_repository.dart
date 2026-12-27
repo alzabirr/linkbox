@@ -105,13 +105,16 @@ class LinkRepository {
           .go();
 
   Future<LinkItem?> findByUrl(String url) async {
-    final row =
-        await (_db.select(_db.links)..where(
-              (l) =>
-                  l.normalizedUrl.equals(UrlUtils.normalize(url)) &
-                  l.deletedAt.isNull(),
-            ))
-            .getSingleOrNull();
+    // "Save a copy" permits several active rows with the same URL.
+    final query = _db.select(_db.links)
+      ..where(
+        (l) =>
+            l.normalizedUrl.equals(UrlUtils.normalize(url)) &
+            l.deletedAt.isNull(),
+      )
+      ..orderBy([(l) => OrderingTerm.desc(l.id)])
+      ..limit(1);
+    final row = await query.getSingleOrNull();
     return row == null ? null : _toItem(row);
   }
 
@@ -173,6 +176,16 @@ class LinkRepository {
         ),
       );
 
+  /// Count visible links without sorting or materializing the full list.
+  Stream<int> watchLinkCount() {
+    final links = _db.links;
+    final count = links.id.count();
+    final query = _db.selectOnly(links)
+      ..addColumns([count])
+      ..where(links.deletedAt.isNull());
+    return query.watchSingle().map((row) => row.read(count) ?? 0).distinct();
+  }
+
   /// Number of links per collection id (null key = no collection).
   Stream<Map<int?, int>> watchCounts() {
     final count = _db.links.id.count();
@@ -200,15 +213,15 @@ class LinkRepository {
 
   /// Fetch previews that never finished (e.g. saved while offline).
   Future<void> resumePending() async {
-    final rows =
-        await (_db.select(_db.links)..where(
-              (l) =>
-                  l.fetchStatus.equals(FetchStatus.pending.name) &
-                  l.deletedAt.isNull(),
-            ))
-            .get();
-    for (final r in rows) {
-      _queueFetch(r.id, r.url);
+    final links = _db.links;
+    final pending = _db.selectOnly(links)
+      ..addColumns([links.id, links.url])
+      ..where(
+        links.fetchStatus.equals(FetchStatus.pending.name) &
+            links.deletedAt.isNull(),
+      );
+    for (final row in await pending.get()) {
+      _queueFetch(row.read(links.id)!, row.read(links.url)!);
     }
   }
 

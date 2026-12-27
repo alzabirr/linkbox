@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../app/theme/typography.dart';
-import '../../core/models/collection_item.dart';
 import '../../core/models/link_item.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/bold_button.dart';
@@ -29,6 +28,16 @@ class ShareOverlayPage extends ConsumerStatefulWidget {
 class _ShareOverlayPageState extends ConsumerState<ShareOverlayPage> {
   static const _autoClose = Duration(seconds: 4);
   Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // A fast save may finish before this page is mounted.
+    ref.listenManual(shareControllerProvider, (prev, next) {
+      if (next is ShareSaved && prev is! ShareSaved) _startTimer();
+      if (next is ShareNoLink) _startTimer();
+    }, fireImmediately: true);
+  }
 
   @override
   void dispose() {
@@ -60,10 +69,6 @@ class _ShareOverlayPageState extends ConsumerState<ShareOverlayPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(shareControllerProvider);
-    ref.listen(shareControllerProvider, (prev, next) {
-      if (next is ShareSaved && prev is! ShareSaved) _startTimer();
-      if (next is ShareNoLink) _startTimer();
-    });
 
     final Widget? card = switch (state) {
       ShareLoading() => null,
@@ -168,13 +173,6 @@ class _OverlayCard extends StatelessWidget {
   }
 }
 
-String? _collectionName(List<CollectionItem> cols, int? id) {
-  for (final c in cols) {
-    if (c.id == id) return c.name;
-  }
-  return null;
-}
-
 class _SavedCard extends ConsumerWidget {
   const _SavedCard({
     required this.link,
@@ -190,8 +188,10 @@ class _SavedCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = context.tokens;
-    final cols = ref.watch(collectionsProvider).value ?? const [];
-    final name = _collectionName(cols, link.collectionId);
+    final collectionId = link.collectionId;
+    final name = collectionId == null
+        ? null
+        : ref.watch(collectionProvider(collectionId)).value?.name;
 
     return Semantics(
       liveRegion: true,
@@ -296,8 +296,10 @@ class _DuplicateCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final t = context.tokens;
-    final cols = ref.watch(collectionsProvider).value ?? const [];
-    final name = _collectionName(cols, link.collectionId);
+    final collectionId = link.collectionId;
+    final name = collectionId == null
+        ? null
+        : ref.watch(collectionProvider(collectionId)).value?.name;
     final date = DateFormat(
       'd MMM',
       Localizations.localeOf(context).toString(),

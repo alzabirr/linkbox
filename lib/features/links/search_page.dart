@@ -29,17 +29,19 @@ class SearchPage extends ConsumerStatefulWidget {
 class _SearchPageState extends ConsumerState<SearchPage> {
   final _field = TextEditingController();
   final _focus = FocusNode();
+  bool _awaitingFilter = false;
 
   @override
   void initState() {
     super.initState();
     if (widget.collectionId != null) {
+      _awaitingFilter = true;
       // After the first frame: providers can't change during build.
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref
-            .read(searchCollectionProvider.notifier)
-            .set(widget.collectionId),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _awaitingFilter = false);
+        ref.read(searchCollectionProvider.notifier).set(widget.collectionId);
+      });
     }
   }
 
@@ -80,10 +82,17 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final l = AppLocalizations.of(context);
     final t = context.tokens;
     final query = ref.watch(searchQueryProvider).trim();
-    final results = ref.watch(searchResultsProvider).value;
     final cols = ref.watch(collectionsProvider).value ?? const [];
     final sort = ref.watch(linkSortSettingProvider);
     final colId = ref.watch(searchCollectionProvider);
+    // Home already watches the same live, sorted rows for an empty query.
+    final reuseHome =
+        query.isEmpty && colId == ref.watch(homeCollectionFilterProvider);
+    final results = _awaitingFilter
+        ? null
+        : reuseHome
+        ? ref.watch(homeLinksProvider).value
+        : ref.watch(searchResultsProvider).value;
     String colName = l.allCollections;
     final names = <int, String>{};
     for (final c in cols) {
@@ -97,37 +106,40 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     } else if (results.isEmpty && query.isNotEmpty) {
       body = _NoResults(query: query, onClear: _clear);
     } else {
-      body = ListView(
+      final headerCount = query.isEmpty ? 0 : 1;
+      body = ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 0, 18, 24),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        children: [
-          if (query.isNotEmpty)
-            Padding(
+        itemCount: headerCount + results.length * 2,
+        itemBuilder: (_, index) {
+          if (index < headerCount) {
+            return Padding(
               padding: const EdgeInsets.fromLTRB(4, 6, 2, 10),
               child: Text(
                 l.searchResultCount(results.length, query),
                 style: AppText.display(18, color: t.text),
               ),
-            ),
-          for (final link in results) ...[
-            LinkTile(
-              key: ValueKey(link.id),
-              seed: link.url,
-              title: link.displayTitle,
-              subtitle:
-                  link.collectionId != null && names[link.collectionId] != null
-                  ? l.linkSubtitle(link.domain, names[link.collectionId]!)
-                  : link.domain,
-              kind: link.kind,
-              imageUrl: link.imageUrl,
-              imageFile: link.customImagePath,
-              highlight: query,
-              moreLabel: l.moreOptions,
-              onTap: () => LinkActions.tap(context, ref, link),
-            ),
-            const SizedBox(height: AppSizes.listGap),
-          ],
-        ],
+            );
+          }
+          final offset = index - headerCount;
+          if (offset.isOdd) return const SizedBox(height: AppSizes.listGap);
+          final link = results[offset ~/ 2];
+          return LinkTile(
+            key: ValueKey(link.id),
+            seed: link.url,
+            title: link.displayTitle,
+            subtitle:
+                link.collectionId != null && names[link.collectionId] != null
+                ? l.linkSubtitle(link.domain, names[link.collectionId]!)
+                : link.domain,
+            kind: link.kind,
+            imageUrl: link.imageUrl,
+            imageFile: link.customImagePath,
+            highlight: query,
+            moreLabel: l.moreOptions,
+            onTap: () => LinkActions.tap(context, ref, link),
+          );
+        },
       );
     }
 

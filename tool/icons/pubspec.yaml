@@ -1,4 +1,4 @@
-name: linkly_icon_tool
+name: clipi_icon_tool
 publish_to: none
 environment:
   sdk: ^3.14.0

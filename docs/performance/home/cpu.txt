@@ -1,0 +1,23 @@
+3972
+_computeIntrinsics 115 0
+getMaxIntrinsicHeight 111 0
+computeMaxIntrinsicHeight 107 0
+_getIntrinsicSize 107 0
+computeMaxIntrinsicHeight 105 0
+computeMaxIntrinsicHeight 105 0
+getMaxIntrinsicWidth 52 0
+_computeIntrinsicHeight 50 0
+computeMaxIntrinsicHeight 50 0
+computeMaxIntrinsicWidth 48 0
+computeMaxIntrinsicWidth 40 0
+computeMaxIntrinsicWidth 40 0
+computeMaxIntrinsicHeight 17 0
+maxIntrinsicWidth 4 0
+_textIntrinsics 2 0
+maxIntrinsicLineExtent 1 0
+maxIntrinsicWidth 0 0
+_maxIntrinsicWidth$Getter$FfiNative 0 0
+minIntrinsicWidth 0 0
+_minIntrinsicWidth$Getter$FfiNative 0 0
+computeMinIntrinsicHeight 0 0
+getMinIntrinsicHeight 0 0

@@ -337,7 +337,7 @@ One milestone at a time. Each ends with something you can run on the phone.
 - [ ] Register fonts and assets in `pubspec.yaml` (see THEME.md section 7)
 - [ ] Build `AppTheme` with every token from THEME.md (light + dark + AMOLED)
 - [ ] Build the core widgets from THEME.md section 8
-- [ ] App icon from `assets/icon/app_icon.svg` (flutter_launcher_icons)
+- [ ] App icon from `assets/icon/app_icon.png` (flutter_launcher_icons)
 - **Done when:** an app with the 3-tab bottom bar runs in light and dark mode, and a test page shows every core widget matching the mockups.
 
 ### M1 · Save and show links

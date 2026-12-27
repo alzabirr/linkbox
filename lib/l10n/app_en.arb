@@ -589,8 +589,8 @@
   "letsGo": "Let’s go",
   "next": "Next",
   "startSaving": "Start saving",
-  "ob1Title": "Every link in one happy place",
-  "ob1Body": "Videos, posts, recipes, plans. Keep them all here, with a picture and summary, so you can actually find them again.",
+  "ob1Title": "Save links for later",
+  "ob1Body": "Tap Share on a video, post or article and choose Clipi. Search your saved links anytime.",
   "ob2Title": "Save from any app in one tap",
   "ob2Body": "In YouTube, Chrome or Reddit, tap {share}, then pick {app}. Copied a link? We’ll offer to save it.",
   "@ob2Body": {

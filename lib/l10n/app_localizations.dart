@@ -1772,13 +1772,13 @@ abstract class AppLocalizations {
   /// No description provided for @ob1Title.
   ///
   /// In en, this message translates to:
-  /// **'Every link in one happy place'**
+  /// **'Save links for later'**
   String get ob1Title;
 
   /// No description provided for @ob1Body.
   ///
   /// In en, this message translates to:
-  /// **'Videos, posts, recipes, plans. Keep them all here, with a picture and summary, so you can actually find them again.'**
+  /// **'Tap Share on a video, post or article and choose Clipi. Search your saved links anytime.'**
   String get ob1Body;
 
   /// No description provided for @ob2Title.

@@ -51,8 +51,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
     final steps = [
       _Step(
-        color: AppColors.sun,
-        art: const _WelcomeArt(),
+        color: const Color(0xFFCCE8FF),
+        art: _WelcomeArt(l),
         title: l.ob1Title,
         body: TextSpan(text: l.ob1Body),
         button: l.letsGo,
@@ -185,132 +185,154 @@ class _StepView extends StatelessWidget {
       color: step.color,
       child: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
-              child: SizedBox(
-                height: 44,
-                child: Row(
-                  children: [
-                    if (step.onBack != null)
-                      Tooltip(
-                        message: l.back,
-                        child: BoldCard(
-                          width: 44,
-                          height: 44,
-                          fill: AppColors.white,
-                          radius: AppShape.rSmall,
-                          onTap: step.onBack,
-                          semanticLabel: l.back,
-                          child: const Center(
-                            child: AppIcon(
-                              AppIcons.back,
-                              size: 20,
-                              strokeWidth: 2.8,
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+                    child: SizedBox(
+                      height: 44,
+                      child: Row(
+                        children: [
+                          if (step.onBack != null)
+                            Tooltip(
+                              message: l.back,
+                              child: BoldCard(
+                                width: 44,
+                                height: 44,
+                                fill: AppColors.white,
+                                radius: AppShape.rSmall,
+                                onTap: step.onBack,
+                                semanticLabel: l.back,
+                                child: const Center(
+                                  child: AppIcon(
+                                    AppIcons.back,
+                                    size: 20,
+                                    strokeWidth: 2.8,
+                                  ),
+                                ),
+                              ),
                             ),
+                          const Spacer(),
+                          if (step.onSkip != null)
+                            BoldCard(
+                              height: 44,
+                              fill: AppColors.white,
+                              radius: AppShape.rSmall,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              onTap: step.onSkip,
+                              semanticLabel: l.skip,
+                              child: Center(
+                                widthFactor: 1,
+                                child: Text(
+                                  l.skip,
+                                  style: AppText.body(
+                                    14,
+                                    weight: FontWeight.w700,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // The 390 × 420 illustration, scaled to fit the screen.
+                  Expanded(
+                    // Minimum illustration height before the page scrolls.
+                    child: SizedBox(
+                      height: 180,
+                      child: ExcludeSemantics(
+                        child: FittedBox(
+                          child: SizedBox(
+                            width: 390,
+                            height: 420,
+                            child: step.art,
                           ),
                         ),
                       ),
-                    const Spacer(),
-                    if (step.onSkip != null)
-                      BoldCard(
-                        height: 44,
-                        fill: AppColors.white,
-                        radius: AppShape.rSmall,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        onTap: step.onSkip,
-                        semanticLabel: l.skip,
-                        child: Center(
-                          widthFactor: 1,
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      30,
+                      24,
+                      28 + MediaQuery.viewPaddingOf(context).bottom,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: AppColors.paper,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(AppShape.rPanel),
+                      ),
+                      border: Border(
+                        top: BorderSide(
+                          color: AppColors.ink,
+                          width: AppShape.stroke,
+                        ),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          label: l.stepOf(index + 1, count),
+                          child: Row(
+                            children: [
+                              for (var i = 0; i < count; i++) ...[
+                                if (i > 0) const SizedBox(width: 6),
+                                AnimatedContainer(
+                                  duration: AppMotion.select,
+                                  width: i == index ? 28 : 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: i == index ? AppColors.ink : null,
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: i == index
+                                        ? null
+                                        : Border.all(
+                                            color: AppColors.ink,
+                                            width: AppShape.strokeThin,
+                                          ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Semantics(
+                          header: true,
                           child: Text(
-                            l.skip,
-                            style: AppText.body(
-                              14,
-                              weight: FontWeight.w700,
+                            step.title,
+                            style: AppText.display(
+                              40,
+                              height: 1.02,
+                              letterSpacing: -1,
                               color: AppColors.ink,
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            // The 390 × 420 illustration, scaled to fit the screen.
-            Expanded(
-              child: ExcludeSemantics(
-                child: FittedBox(
-                  child: SizedBox(width: 390, height: 420, child: step.art),
-                ),
-              ),
-            ),
-            Container(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                30,
-                24,
-                28 + MediaQuery.viewPaddingOf(context).bottom,
-              ),
-              decoration: const BoxDecoration(
-                color: AppColors.paper,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(AppShape.rPanel),
-                ),
-                border: Border(
-                  top: BorderSide(color: AppColors.ink, width: AppShape.stroke),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    label: l.stepOf(index + 1, count),
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < count; i++) ...[
-                          if (i > 0) const SizedBox(width: 6),
-                          AnimatedContainer(
-                            duration: AppMotion.select,
-                            width: i == index ? 28 : 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: i == index ? AppColors.ink : null,
-                              borderRadius: BorderRadius.circular(5),
-                              border: i == index
-                                  ? null
-                                  : Border.all(
-                                      color: AppColors.ink,
-                                      width: AppShape.strokeThin,
-                                    ),
-                            ),
-                          ),
-                        ],
+                        const SizedBox(height: 14),
+                        Text.rich(
+                          TextSpan(style: bodyStyle, children: [step.body]),
+                        ),
+                        const SizedBox(height: 28),
+                        BoldButton(
+                          label: step.button,
+                          trailingIcon: step.arrow ? AppIcons.arrowRight : null,
+                          expand: true,
+                          onPressed: step.onButton,
+                        ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      step.title,
-                      style: AppText.display(
-                        40,
-                        height: 1.02,
-                        letterSpacing: -1,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text.rich(TextSpan(style: bodyStyle, children: [step.body])),
-                  const SizedBox(height: 28),
-                  BoldButton(
-                    label: step.button,
-                    trailingIcon: step.arrow ? AppIcons.arrowRight : null,
-                    expand: true,
-                    onPressed: step.onButton,
                   ),
                 ],
               ),
@@ -324,104 +346,85 @@ class _StepView extends StatelessWidget {
 
 // ---------------------------------------------------------- Illustrations
 
-Widget _miniCard({
-  required double left,
-  double? right,
-  required double top,
-  required Color fill,
-  required Color picture,
-  required String tag,
-  required String number,
-  required double angle,
-}) => Positioned(
-  left: right == null ? left : null,
-  right: right,
-  top: top,
-  child: Transform.rotate(
-    angle: angle * 3.14159 / 180,
-    child: Container(
-      width: 120,
-      height: 150,
-      padding: const EdgeInsets.all(8),
-      decoration: boldBox(
-        fill: fill,
-        outline: AppColors.ink,
-        radius: AppShape.rControl,
-        shadow: AppShadows.hard(AppShadows.offMd, AppColors.ink),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(tag, style: AppText.display(11, color: AppColors.ink)),
-          const SizedBox(height: 6),
-          Expanded(
-            child: Container(
-              decoration: boldBox(
-                fill: picture,
-                outline: AppColors.ink,
-                radius: 10,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              number,
-              style: AppText.display(11, color: AppColors.ink),
-            ),
-          ),
-        ],
-      ),
-    ),
-  ),
-);
-
-/// 16: two tilted cards and the big mascot with arms.
 class _WelcomeArt extends StatelessWidget {
-  const _WelcomeArt();
+  const _WelcomeArt(this.l);
+  final AppLocalizations l;
 
   @override
   Widget build(BuildContext context) {
+    Widget badge(
+      double left,
+      double top,
+      double angle,
+      Color fill,
+      AppIconData icon,
+    ) => Positioned(
+      left: left,
+      top: top,
+      child: Transform.rotate(
+        angle: angle,
+        child: Container(
+          width: 58,
+          height: 58,
+          alignment: Alignment.center,
+          decoration: boldBox(fill: fill, outline: AppColors.ink, radius: 17),
+          child: AppIcon(icon, size: 30, color: AppColors.ink),
+        ),
+      ),
+    );
+    Widget label(String text) => Text(
+      text,
+      style: AppText.body(18, weight: FontWeight.w800, color: AppColors.ink),
+    );
     return Stack(
-      clipBehavior: Clip.none,
       children: [
-        _miniCard(
-          left: 22,
-          top: 50,
-          fill: AppColors.pink,
-          picture: AppColors.sky,
-          tag: 'DESIGN',
-          number: 'NO.001',
-          angle: -12,
-        ),
-        _miniCard(
-          left: 0,
-          right: 22,
-          top: 30,
-          fill: AppColors.sky,
-          picture: AppColors.cream,
-          tag: 'DEV',
-          number: 'NO.002',
-          angle: 10,
-        ),
+        const Positioned(left: 35, top: 0, child: BlinkingMascot(size: 320)),
+        badge(26, 58, -.22, AppColors.pink, AppIcons.play),
+        badge(306, 191, .2, AppColors.mint, AppIcons.link),
         Positioned(
-          left: 195 - 46,
-          top: 22,
-          child: Transform.rotate(
-            angle: 2 * 3.14159 / 180,
-            child: Container(
-              width: 92,
-              height: 112,
-              decoration: boldBox(
-                fill: AppColors.mint,
-                outline: AppColors.ink,
-                radius: 16,
+          left: 26,
+          right: 26,
+          top: 314,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            decoration: boldBox(
+              fill: AppColors.white,
+              outline: AppColors.ink,
+              radius: 22,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppIcon(AppIcons.share, size: 21),
+                  const SizedBox(width: 7),
+                  label(l.shareWord),
+                  for (final text in [l.appTitle, l.savedTitle]) ...[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: AppIcon(AppIcons.arrowRight, size: 18),
+                    ),
+                    if (text == l.savedTitle)
+                      const Padding(
+                        padding: EdgeInsets.only(right: 6),
+                        child: CircleAvatar(
+                          radius: 12,
+                          backgroundColor: AppColors.mint,
+                          child: AppIcon(
+                            AppIcons.check,
+                            size: 16,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                    label(text),
+                  ],
+                ],
               ),
             ),
           ),
         ),
-        const Positioned(left: 85, top: 192, child: BlinkingMascot(size: 220)),
       ],
     );
   }
@@ -440,12 +443,12 @@ class _ShareArt extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: AppColors.sun,
+              color: AppColors.paper,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.ink, width: 3),
               boxShadow: AppShadows.hard(AppShadows.offSm, AppColors.ink),
             ),
-            child: const Center(child: Mascot(MascotMood.happy, size: 26)),
+            child: const Center(child: Mascot(MascotMood.happy, size: 44)),
           )
         : Container(
             width: 52,

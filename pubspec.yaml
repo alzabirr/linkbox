@@ -72,7 +72,6 @@ flutter:
   generate: true
 
   assets:
-    - assets/mascot/clipi/
     - assets/icon/
     - assets/fonts/OFL-BricolageGrotesque.txt
     - assets/fonts/OFL-Outfit.txt
@@ -102,5 +101,6 @@ flutter_launcher_icons:
   ios: false
   image_path: assets/icon/app_icon.png
   min_sdk_android: 21
-  adaptive_icon_background: "#FFD23F"
-  adaptive_icon_foreground: assets/icon/app_icon.png
+  adaptive_icon_background: "#F3EEE6"
+  adaptive_icon_foreground_inset: 17
+  adaptive_icon_foreground: assets/icon/foreground.png

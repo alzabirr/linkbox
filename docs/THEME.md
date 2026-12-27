@@ -147,13 +147,14 @@ Card frame color: one of pink / sky / sun / peach / mint / grape, also by hash.
 
 ## 6. Mascot
 
-Clipi uses transparent WebP illustrations in `assets/mascot/clipi/`.
+Clipi uses an animated Flutter CustomPainter in `lib/core/widgets/mascot.dart`.
 They are decorative and excluded from screen readers. Keep the original
 colors and aspect ratios in light and dark mode.
 
 | Asset | Use |
 | --- | --- |
 | happy | Welcome and sharing guide |
+| blink | Closed-eye frame for the welcome animation |
 | hug | Empty library and clipboard |
 | cheer | Saved confirmation |
 | surprised | Duplicate link |
@@ -286,7 +287,6 @@ flutter:
         - asset: assets/fonts/HindSiliguri-Bold.ttf
           weight: 700
   assets:
-    - assets/mascot/clipi/
     - assets/icon/
 ```
 

@@ -24,7 +24,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Every link in one happy place'), findsOneWidget);
+    expect(find.text('Save links for later'), findsOneWidget);
     await tester.tap(find.text('Let’s go'));
     await tester.pumpAndSettle();
     expect(find.text('Save from any app in one tap'), findsOneWidget);

@@ -1023,11 +1023,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startSaving => 'Start saving';
 
   @override
-  String get ob1Title => 'Every link in one happy place';
+  String get ob1Title => 'Save links for later';
 
   @override
   String get ob1Body =>
-      'Videos, posts, recipes, plans. Keep them all here, with a picture and summary, so you can actually find them again.';
+      'Tap Share on a video, post or article and choose Clipi. Search your saved links anytime.';
 
   @override
   String get ob2Title => 'Save from any app in one tap';

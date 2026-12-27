@@ -1023,11 +1023,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get startSaving => 'সেভ করা শুরু করুন';
 
   @override
-  String get ob1Title => 'সব লিংক এক আনন্দের জায়গায়';
+  String get ob1Title => 'লিংক সেভ করুন, পরে খুঁজে নিন';
 
   @override
   String get ob1Body =>
-      'ভিডিও, পোস্ট, রেসিপি, পরিকল্পনা। ছবি আর সারাংশসহ সব এখানে রাখুন, যাতে পরে সত্যিই খুঁজে পান।';
+      'ভিডিও, পোস্ট বা লেখা থেকে শেয়ার চাপুন, তারপর Clipi বেছে নিন। সেভ করা লিংক পরে সার্চ করে খুঁজে পাবেন।';
 
   @override
   String get ob2Title => 'যেকোনো অ্যাপ থেকে এক ট্যাপে সেভ';

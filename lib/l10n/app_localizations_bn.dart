@@ -124,55 +124,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get widgetGallery => 'উইজেট গ্যালারি';
-
-  @override
-  String get widgetGalleryHint => 'সব মূল উইজেট, লাইট ও ডার্ক মোডে';
-
-  @override
-  String get galleryTheme => 'থিম';
-
-  @override
-  String get galleryButtons => 'বাটন';
-
-  @override
-  String get galleryIconBoxes => 'আইকন বাটন';
-
-  @override
-  String get galleryChips => 'চিপ';
-
-  @override
-  String get galleryInputs => 'খোঁজা, সুইচ, পিকার';
-
-  @override
-  String get galleryCards => 'লিংক কার্ড';
-
-  @override
-  String get galleryCardStates => 'কার্ডের অবস্থা';
-
-  @override
-  String get galleryList => 'তালিকার সারি';
-
-  @override
-  String get galleryMascot => 'মাসকট';
-
-  @override
-  String get gallerySheet => 'নিচের শিট';
-
-  @override
-  String get galleryOpenSheet => 'একটি শিট খুলুন';
-
-  @override
-  String get gallerySelecting => 'একাধিক বাছাই';
-
-  @override
-  String get sheetDemoTitle => 'একটি লিংক যোগ করুন';
-
-  @override
-  String get sheetDemoBody =>
-      'শিট নিচ থেকে উঠে আসে, পেছনের স্ক্রিন একটু অন্ধকার হয়।';
-
-  @override
   String get themeLight => 'লাইট';
 
   @override

@@ -9,7 +9,6 @@ import '../features/collections/collection_detail_page.dart';
 import '../features/collections/collections_page.dart';
 import '../features/data/data_page.dart';
 import '../features/data/restore_page.dart';
-import '../features/dev/widget_gallery_page.dart';
 import '../features/links/clipboard_prompt.dart';
 import '../features/links/edit_link_page.dart';
 import '../features/links/home_page.dart';
@@ -29,7 +28,6 @@ class Routes {
   static const links = '/links';
   static const collections = '/collections';
   static const settings = '/settings';
-  static const gallery = '/gallery';
   static const search = '/search';
   static const data = '/settings/data';
   static const restore = '/settings/data/restore';
@@ -137,10 +135,6 @@ final appRouter = GoRouter(
       builder: (context, state) => CollectionDetailPage(
         collectionId: int.parse(state.pathParameters['id']!),
       ),
-    ),
-    GoRoute(
-      path: Routes.gallery,
-      builder: (context, state) => const WidgetGalleryPage(),
     ),
   ],
 );

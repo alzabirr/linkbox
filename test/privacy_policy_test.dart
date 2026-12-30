@@ -49,7 +49,7 @@ void main() {
     }
     expect(
       launcher.urls,
-      List.filled(2, 'https://bluesamurai.app/project/linkly/privacy'),
+      List.filled(2, 'https://bluesamurai.app/project/clipi/privacy'),
     );
     expect(find.text('Couldn’t open this link.'), findsOneWidget);
   });

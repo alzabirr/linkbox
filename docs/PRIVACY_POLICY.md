@@ -1,8 +1,8 @@
 # Clipi – Privacy policy
 
-_Last updated: [DATE]_
+_Last updated: December 29, 2026_
 
-Clipi ("the app") is made by [YOUR NAME]. This policy explains what the app
+Clipi ("the app") is made by Blue Samurai. This policy explains what the app
 does with your information. Short version: **nothing leaves your phone.**
 
 ## What the app stores
@@ -41,4 +41,4 @@ delete them.
 The app is not aimed at children and collects no data from anyone.
 
 ## Contact
-Questions: [YOUR EMAIL]
+Questions: bluesamurai.app@gmail.com

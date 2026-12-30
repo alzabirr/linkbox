@@ -4,35 +4,11 @@ Do these in order. Steps marked 🧑 need you; nothing here is automatic.
 
 ## 1. Before the first upload (can't be changed later)
 
-### 1a. App ID → `com.alzabir.linkbox` 🧑
-Ask Claude Code: "Change the package name to com.alzabir.linkbox". It must
-update:
-- `android/app/build.gradle.kts`: `namespace` and `applicationId`
-- Move `android/app/src/main/kotlin/com/example/linkbox/` to
-  `.../com/alzabir/linkbox/` and change the `package` line in both `.kt` files
-- `AppInfo.packageName` in `lib/features/settings/about_page.dart`
+- [x] 1a. App ID set to `app.bluesamurai.clipi`
+- [x] 1b. Developer details and privacy policy updated
+- [x] 1c. Upload key configured for release signing
 
-### 1b. Your details 🧑
-In `lib/features/settings/about_page.dart` (`AppInfo`): `author`,
-`feedbackEmail`. Put the same name, email and today's date in
-`docs/PRIVACY_POLICY.md`.
-
-### 1c. Upload key 🧑
-Run this once, choose a strong password, and **back up the file and the
-password** (if you lose them you can't update the app):
-
-```
-keytool -genkey -v -keystore ~/linkbox-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-```
-
-Then create `android/key.properties` (it is git-ignored):
-
-```
-storeFile=/Users/<you>/linkbox-upload.jks
-storePassword=<your password>
-keyAlias=upload
-keyPassword=<your password>
-```
+Keep a backup of the upload key and its password.
 
 ## 2. Build
 

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/services/link_opener.dart';
 import '../../l10n/app_localizations.dart';
 
-const _policyUrl = 'https://bluesamurai.app/project/linkly/privacy';
+const _policyUrl = 'https://bluesamurai.app/project/clipi/privacy';
 
 Future<void> openPrivacyPolicy(BuildContext context) async {
   try {

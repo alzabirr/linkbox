@@ -17,9 +17,9 @@ class AppInfo {
   AppInfo._();
 
   static const version = '1.0.0';
-  static const author = '[YOUR NAME]';
-  static const feedbackEmail = '[YOUR EMAIL]';
-  static const packageName = 'com.example.linkbox';
+  static const author = 'Blue Samurai';
+  static const feedbackEmail = 'bluesamurai.app@gmail.com';
+  static const packageName = 'app.bluesamurai.clipi';
 }
 
 /// About (24).

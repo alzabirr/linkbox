@@ -124,55 +124,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get widgetGallery => 'Widget gallery';
-
-  @override
-  String get widgetGalleryHint => 'Every core widget, in light and dark';
-
-  @override
-  String get galleryTheme => 'Theme';
-
-  @override
-  String get galleryButtons => 'Buttons';
-
-  @override
-  String get galleryIconBoxes => 'Icon boxes';
-
-  @override
-  String get galleryChips => 'Chips';
-
-  @override
-  String get galleryInputs => 'Search, switch, picker';
-
-  @override
-  String get galleryCards => 'Link cards';
-
-  @override
-  String get galleryCardStates => 'Card states';
-
-  @override
-  String get galleryList => 'List rows';
-
-  @override
-  String get galleryMascot => 'Mascot';
-
-  @override
-  String get gallerySheet => 'Bottom sheet';
-
-  @override
-  String get galleryOpenSheet => 'Open a sheet';
-
-  @override
-  String get gallerySelecting => 'Multi-select look';
-
-  @override
-  String get sheetDemoTitle => 'Add a link';
-
-  @override
-  String get sheetDemoBody =>
-      'Sheets slide up over a dimmed screen, with a grabber on top.';
-
-  @override
   String get themeLight => 'Light';
 
   @override
